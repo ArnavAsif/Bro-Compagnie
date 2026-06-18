@@ -1,0 +1,758 @@
+{% comment %} hero-pet.liquid {% endcomment %}
+
+{% style %}
+  :root {
+    --hero-bg: {{ section.settings.bg_color }};
+    --hero-text: {{ section.settings.text_color }};
+    --hero-highlight: {{ section.settings.highlight_color }};
+    --hero-heading-size-desktop: {{ section.settings.heading_font_size_desktop }}px;
+    --hero-heading-size-mobile: {{ section.settings.heading_font_size_mobile }}px;
+  }
+
+
+  #hero-pet-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--hero-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (max-width: 764px){
+    #hero-pet-{{ section.id }} {
+    min-height: 80vh;
+  }
+  }
+
+  /* =========================================
+     SMOOTH KEYFRAMES (GPU Accelerated)
+  ========================================= */
+
+  @keyframes heroLineReveal {
+    from {
+      transform: translate3d(0, 110%, 0);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes heroFadeUp {
+    from {
+      transform: translate3d(0, 32px, 0);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes heroDogEntry {
+    from {
+      transform: translate3d(0, 45px, 0) scale(0.92);
+      opacity: 0;
+    }
+    to {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes heroFloat {
+    0%   { transform: translate3d(0, 0px, 0); }
+    50%  { transform: translate3d(0, -12px, 0); }
+    100% { transform: translate3d(0, 0px, 0); }
+  }
+
+  @keyframes heroSpin {
+    from { transform: rotate(0deg) translateZ(0); }
+    to   { transform: rotate(360deg) translateZ(0); }
+  }
+
+  /* =========================================
+     HERO BODY
+  ========================================= */
+
+  .hero-body {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 40px 100px;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* =========================================
+     HERO CONTENT
+  ========================================= */
+
+  .hero-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 1300px;
+    width: 100%;
+  }
+
+  /* =========================================
+     HEADING
+  ========================================= */
+
+  .hero-heading {
+    font-size: var(--hero-heading-size-desktop);
+    font-weight: 700;
+    line-height: 100%;
+    color: var(--hero-text);
+    text-transform: uppercase;
+    letter-spacing: 0%;
+    margin-bottom: 36px;
+    width: 100%;
+  }
+
+  .hero-heading--desktop { display: block; }
+  .hero-heading--mobile  { display: none; }
+
+  /* Clip container — hides the line before it animates in */
+  .hero-heading__line-wrapper {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    /* Prevents letters with descenders (like Y, P) from being cut off */
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em; 
+  }
+
+  /* Default: visible (no-JS / animations-off fallback) */
+  .hero-heading__line {
+    display: block;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: transform, opacity;
+  }
+
+  /* When JS adds .anim-ready, lines start hidden and CSS drives them */
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+    /* Buttery smooth Expo easing */
+    animation: heroLineReveal 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards; 
+  }
+
+  /* Expanded staggering for up to 8 lines (handles the 5 mobile lines seamlessly) */
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(1) .hero-heading__line { animation-delay: 0.05s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(2) .hero-heading__line { animation-delay: 0.15s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(3) .hero-heading__line { animation-delay: 0.25s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(4) .hero-heading__line { animation-delay: 0.35s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(5) .hero-heading__line { animation-delay: 0.45s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(6) .hero-heading__line { animation-delay: 0.55s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(7) .hero-heading__line { animation-delay: 0.65s; }
+  #hero-pet-{{ section.id }}.anim-ready .hero-heading__line-wrapper:nth-child(8) .hero-heading__line { animation-delay: 0.75s; }
+
+  .hero-heading__highlight {
+    color: var(--hero-highlight);
+  }
+
+  /* =========================================
+     BUTTONS
+  ========================================= */
+
+  .hero-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: transform, opacity;
+  }
+
+  #hero-pet-{{ section.id }}.anim-ready .hero-buttons {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    animation: heroFadeUp 1.2s cubic-bezier(0.19, 1, 0.22, 1) 0.6s forwards;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: #F3F0E6;
+    color: #2a2a2a;
+    border: 2.5px solid #F3F0E6;
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+  }
+
+  .hero-btn:hover {
+    opacity: 0.85;
+    transform: translate3d(0, -3px, 0);
+  }
+
+  /* =========================================
+     DOG IMAGE
+  ========================================= */
+
+  .hero-dog-wrapper {
+    position: absolute;
+    left: 80px;
+    bottom: 90px;
+    width: 260px;
+    height: 260px;
+    z-index: 2;
+    opacity: 1;
+    will-change: transform, opacity;
+  }
+
+  /* Entry animation when JS is active */
+  #hero-pet-{{ section.id }}.anim-ready .hero-dog-wrapper {
+    opacity: 0;
+    animation: heroDogEntry 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.4s forwards;
+  }
+
+  /* Float — runs after entry completes */
+  #hero-pet-{{ section.id }}.anim-ready .hero-dog-inner {
+    /* Extended to 6s for a smoother, lazier float */
+    animation: heroFloat 6s ease-in-out 1.6s infinite;
+    will-change: transform;
+  }
+
+  .hero-dog-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-dog-blob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 220px;
+    overflow: hidden;
+    clip-path: url(#blobClip-{{ section.id }});
+    transform: translateZ(0); /* Anti-aliasing fix for clip-paths */
+  }
+
+  .hero-dog-blob img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Outline wrapper — entry + continuous spin on SVG child */
+  .hero-dog-outline {
+    position: absolute;
+    z-index: 11;
+    top: -18px;
+    left: -22px;
+    width: 240px;
+    height: 250px;
+    will-change: transform, opacity;
+  }
+
+  #hero-pet-{{ section.id }}.anim-ready .hero-dog-outline {
+    opacity: 0;
+    animation: heroFadeUp 1.2s cubic-bezier(0.19, 1, 0.22, 1) 0.55s forwards;
+  }
+
+  /* Spin only the SVG, not the wrapper */
+  .hero-dog-outline svg {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    animation: heroSpin 18s linear infinite;
+    will-change: transform;
+  }
+
+  /* =========================================
+     FALLBACK: animations off
+  ========================================= */
+
+  #hero-pet-{{ section.id }}.anim-off .hero-heading__line,
+  #hero-pet-{{ section.id }}.anim-off .hero-buttons,
+  #hero-pet-{{ section.id }}.anim-off .hero-dog-wrapper,
+  #hero-pet-{{ section.id }}.anim-off .hero-dog-outline {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  /* =========================================
+     WAVE DIVIDER
+  ========================================= */
+
+  .hero-wave {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    line-height: 0;
+    flex-shrink: 0;
+  }
+
+  .hero-wave svg {
+    display: block;
+    width: 100%;
+    height: 80px;
+  }
+
+  /* =========================================
+     RESPONSIVE — TABLET
+  ========================================= */
+
+  @media (max-width: 1023px) {
+    .hero-heading {
+      font-size: calc(var(--hero-heading-size-desktop) * 0.75);
+    }
+
+    .hero-dog-wrapper {
+      left: 30px;
+      bottom: 80px;
+      width: 220px;
+      height: 220px;
+    }
+
+    .hero-dog-blob {
+      width: 185px;
+      height: 185px;
+    }
+
+    .hero-dog-outline {
+      width: 205px;
+      height: 215px;
+      top: -16px;
+      left: -18px;
+    }
+  }
+
+  /* =========================================
+     RESPONSIVE — MOBILE
+  ========================================= */
+
+  @media (max-width: 767px) {
+    .hero-heading--desktop { display: none; }
+    .hero-heading--mobile  { display: block; }
+
+    .hero-heading {
+      font-size: var(--hero-heading-size-mobile);
+      line-height: 100%;
+      margin-bottom: 24px;
+    }
+
+    .hero-body {
+      padding: 60px 20px 60px;
+      justify-content: flex-start;
+    }
+
+    /* Stack: heading → dog → buttons */
+    .hero-body-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-content {
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Dog in-flow on mobile */
+    .hero-dog-wrapper {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: 240px;
+      height: 240px;
+      margin: 28px auto 28px;
+    }
+
+    .hero-dog-blob {
+      width: 200px;
+      height: 200px;
+    }
+
+    .hero-dog-outline {
+      width: 222px;
+      height: 232px;
+      top: -16px;
+      left: -18px;
+    }
+
+    .hero-buttons {
+      gap: 12px;
+    }
+
+    .hero-btn {
+      padding: 12px 28px;
+      font-size: 14px;
+    }
+
+    .hero-wave svg {
+      height: 35px;
+    }
+
+    /* Hide desktop-only button block on mobile */
+    .hero-buttons--desktop-only {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    /* On desktop: stack wrapper is transparent pass-through */
+    .hero-body-stack {
+      display: contents;
+    }
+
+    /* Hide mobile button block on desktop */
+    .hero-buttons--mobile-only {
+      display: none;
+    }
+  }
+
+  .blob-clip {
+    clip-path: url(#blobClip-{{ section.id }});
+  }
+{% endstyle %}
+
+{%- liquid
+  assign heading_desktop   = section.settings.heading_desktop
+  assign highlight_desktop = section.settings.highlight_text_desktop
+  assign heading_mobile    = section.settings.heading_mobile
+  assign highlight_mobile  = section.settings.highlight_text_mobile
+  assign services_text     = section.settings.services_btn_text
+  assign services_url      = section.settings.services_btn_url
+  assign boutique_text     = section.settings.boutique_btn_text
+  assign boutique_url      = section.settings.boutique_btn_url
+  assign highlight_color   = section.settings.highlight_color
+  assign enable_anim       = section.settings.enable_scroll_animations
+-%}
+
+<section
+  id="hero-pet-{{ section.id }}"
+  class="hero-pet-section{% unless enable_anim %} anim-off{% endunless %}"
+  data-section-id="{{ section.id }}"
+  data-enable-anim="{{ enable_anim }}"
+>
+
+  <!-- SVG Defs for blob clip -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <clipPath id="blobClip-{{ section.id }}" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.02 C0.72,0.02 0.95,0.12 0.98,0.32 C1.01,0.52 0.92,0.72 0.78,0.85 C0.64,0.98 0.44,1.0 0.28,0.93 C0.12,0.86 0.01,0.70 0.01,0.50 C0.01,0.28 0.14,0.08 0.30,0.03 C0.36,0.01 0.43,0.02 0.5,0.02 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div class="hero-body">
+    <div class="hero-body-stack">
+
+      <!-- ── HERO CONTENT ── -->
+      <div class="hero-content">
+
+        <!-- Desktop heading -->
+        <h1 class="hero-heading hero-heading--desktop"
+            aria-label="{{ heading_desktop | strip_newlines | escape }} {{ highlight_desktop | escape }}">
+          {%- assign d_lines = heading_desktop | newline_to_br | split: '<br />' -%}
+          {%- for line in d_lines -%}
+            {%- assign t = line | strip -%}
+            {%- if t != '' -%}
+              <span class="hero-heading__line-wrapper">
+                <span class="hero-heading__line">{{- t -}}</span>
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if highlight_desktop != blank -%}
+            <span class="hero-heading__line-wrapper">
+              <span class="hero-heading__line">
+                <span class="hero-heading__highlight">{{ highlight_desktop }}</span>
+              </span>
+            </span>
+          {%- endif -%}
+        </h1>
+
+        <!-- Mobile heading -->
+        <h1 class="hero-heading hero-heading--mobile"
+            aria-label="{{ heading_mobile | strip_newlines | escape }} {{ highlight_mobile | escape }}">
+          {%- assign m_lines = heading_mobile | newline_to_br | split: '<br />' -%}
+          {%- for line in m_lines -%}
+            {%- assign t = line | strip -%}
+            {%- if t != '' -%}
+              <span class="hero-heading__line-wrapper">
+                <span class="hero-heading__line">{{- t -}}</span>
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if highlight_mobile != blank -%}
+            <span class="hero-heading__line-wrapper">
+              <span class="hero-heading__line">
+                <span class="hero-heading__highlight">{{ highlight_mobile }}</span>
+              </span>
+            </span>
+          {%- endif -%}
+        </h1>
+
+        <!-- Desktop-only buttons -->
+        <div class="hero-buttons hero-buttons--desktop-only">
+          <a href="{{ services_url | default: '/services' }}" class="hero-btn">
+            {{ services_text | default: 'Services' }}
+          </a>
+          <a href="{{ boutique_url | default: '/collections/all' }}" class="hero-btn">
+            {{ boutique_text | default: 'Boutique' }}
+          </a>
+        </div>
+
+      </div>
+
+      <!-- ── DOG IMAGE ── -->
+      <div class="hero-dog-wrapper">
+        <div class="hero-dog-inner">
+
+          <div class="hero-dog-outline">
+            <svg viewBox="0 0 240 250" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <path
+                d="M 120 12 C 158 8 205 28 218 62 C 231 96 224 138 208 168 C 192 198 162 218 128 222 C 94 226 60 214 40 190 C 20 166 16 130 22 98 C 28 66 48 34 76 20 C 90 13 105 14 120 12 Z"
+                stroke="{{ highlight_color }}"
+                stroke-width="3.5"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="hero-dog-blob">
+            {%- if section.settings.dog_image != blank -%}
+              <img
+                src="{{ section.settings.dog_image | image_url: width: 440 }}"
+                alt="{{ section.settings.dog_image.alt | default: 'Dog' | escape }}"
+                width="220"
+                height="220"
+                loading="eager"
+                fetchpriority="high"
+              >
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'hero-dog-placeholder' }}
+            {%- endif -%}
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Mobile-only buttons (below dog) -->
+      <div class="hero-buttons hero-buttons--mobile-only">
+        <a href="{{ services_url | default: '/services' }}" class="hero-btn">
+          {{ services_text | default: 'Services' }}
+        </a>
+        <a href="{{ boutique_url | default: '/collections/all' }}" class="hero-btn">
+          {{ boutique_text | default: 'Boutique' }}
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Wave -->
+  <div class="hero-wave" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 55" preserveAspectRatio="none">
+      <path d="M0,55 L0,38 C30,38 30,18 60,18 C90,18 90,38 120,38 C150,38 150,18 180,18 C210,18 210,38 240,38 C270,38 270,18 300,18 C330,18 330,38 360,38 C390,38 390,18 420,18 C450,18 450,38 480,38 C510,38 510,18 540,18 C570,18 570,38 600,38 C630,38 630,18 660,18 C690,18 690,38 720,38 C750,38 750,18 780,18 C810,18 810,38 840,38 C870,38 870,18 900,18 C930,18 930,38 960,38 C990,38 990,18 1020,18 C1050,18 1050,38 1080,38 C1110,38 1110,18 1140,18 C1170,18 1170,38 1200,38 C1230,38 1230,18 1260,18 C1290,18 1290,38 1320,38 C1350,38 1350,18 1380,18 C1410,18 1410,38 1440,38 L1440,55 Z" fill="#FFFDF1"/>
+    </svg>
+  </div>
+
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  function init(root) {
+    if (!root || root.dataset.init === 'true') return;
+    root.dataset.init = 'true';
+
+    var enabled = root.dataset.enableAnim === 'true';
+    if (!enabled) return; /* anim-off already set by Liquid */
+
+    /* Add class synchronously so CSS animations fire on first paint */
+    root.classList.add('anim-ready');
+  }
+
+  function initAll() {
+    document.querySelectorAll('.hero-pet-section').forEach(init);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+
+  /* Shopify editor */
+  document.addEventListener('shopify:section:load', function (e) {
+    var root = e.target && e.target.querySelector('.hero-pet-section');
+    if (!root) return;
+    root.dataset.init = 'false';
+    root.classList.remove('anim-ready', 'anim-off');
+    if (root.dataset.enableAnim !== 'true') root.classList.add('anim-off');
+    init(root);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Pet",
+  "tag": "section",
+  "class": "hero-pet-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "dog_image",
+      "label": "Dog Image"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_desktop",
+      "label": "Text (one line per line break)",
+      "default": "UN SERVICE ADAPTÉ\nET PERSONNALISÉ"
+    },
+    {
+      "type": "liquid",
+      "id": "highlight_text_desktop",
+      "label": "Highlight text (last line)",
+      "default": "POUR VOS POILUS"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_mobile",
+      "label": "Text (one line per line break)",
+      "default": "UN SERVICE\nADAPTÉ ET\nPERSONNALISÉ\nPOUR"
+    },
+    {
+      "type": "text",
+      "id": "highlight_text_mobile",
+      "label": "Highlight text (last line)",
+      "default": "VOS POILUS"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "services_btn_text",
+      "label": "Services button text",
+      "default": "Services"
+    },
+    {
+      "type": "url",
+      "id": "services_btn_url",
+      "label": "Services button URL"
+    },
+    {
+      "type": "text",
+      "id": "boutique_btn_text",
+      "label": "Boutique button text",
+      "default": "Boutique"
+    },
+    {
+      "type": "url",
+      "id": "boutique_btn_url",
+      "label": "Boutique button URL"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_desktop",
+      "min": 40,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading font size (Desktop)",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "min": 24,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading font size (Mobile)",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#465036"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#F3F0E6"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Accent / highlight color",
+      "default": "#B8922A"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_scroll_animations",
+      "label": "Enable animations",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Pet",
+      "category": "Hero"
+    }
+  ]
+}
+{% endschema %}

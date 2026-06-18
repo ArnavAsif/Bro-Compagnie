@@ -1,0 +1,452 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "custom_hero_iHiQ8m": {
+      "type": "custom-hero",
+      "name": "Hero Pet",
+      "settings": {
+        "dog_image": "shopify://shop_images/ab20801153780ab87499415da7eac18ca23bb1ef.png",
+        "heading_desktop": "UN SERVICE ADAPTÉ\nET PERSONNALISÉ",
+        "highlight_text_desktop": "<span style=\"color: white;\">POUR</span> VOS POILUS",
+        "heading_mobile": "UN SERVICE\nADAPTÉ ET\nPERSONNALISÉ\nPOUR",
+        "highlight_text_mobile": "VOS POILUS",
+        "services_btn_text": "Services",
+        "services_btn_url": "",
+        "boutique_btn_text": "Boutique",
+        "boutique_btn_url": "",
+        "heading_font_size_desktop": 96,
+        "heading_font_size_mobile": 40,
+        "bg_color": "#465036",
+        "text_color": "#f3f0e6",
+        "highlight_color": "#b8922a",
+        "enable_scroll_animations": true
+      }
+    },
+    "paw_section_HTgaBa": {
+      "type": "paw-section",
+      "name": "Intro Paws",
+      "settings": {
+        "heading": "Bro & Co est une entreprise locale qui offre aux propriétaires de chiens et chats un service attentionné, où chaque animal est traité comme un membre de la famille.",
+        "image": "shopify://shop_images/dont_change_anything_just_make_202606181052.jpg",
+        "show_paws": true,
+        "paw_svg": "shopify://shop_images/Group.png",
+        "paw_color": "#4f5a39",
+        "text_size_desktop": 26,
+        "text_size_mobile": 20,
+        "section_bg": "#fffdf1",
+        "text_color": "#4f5a39",
+        "image_radius": 16,
+        "content_width": 1440,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "author_section_dByf8F": {
+      "type": "author-section",
+      "name": "Meet Author (Blob)",
+      "settings": {
+        "image": "shopify://shop_images/cdf2469aecefe420d486140f56222869ccb15b0f.jpg",
+        "heading": "Rencontrez Marjorie",
+        "description": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus sed et aut aborro miligen delessi nctisquos mint utempor eperum sit, ventio eicilique nonet alignatur apienis aute nam dolo totam raereprerunt offic to od mod quias moleste mporion serchitibea quo int.",
+        "heading_size_desktop": 42,
+        "heading_size_mobile": 32,
+        "bg_color": "#fffdf1",
+        "text_color": "#4f5a39",
+        "accent_color": "#ef7a4d"
+      }
+    },
+    "collection_grid_DLLTUA": {
+      "type": "collection-grid",
+      "blocks": {
+        "card_tall_UwbwWP": {
+          "type": "card_tall",
+          "settings": {
+            "label": "Alimentation",
+            "link": "",
+            "card_bg": "#465036",
+            "icon": "shopify://shop_images/ph_bowl-food-fill.png"
+          }
+        },
+        "card_liquidation_7AQTRz": {
+          "type": "card_liquidation",
+          "settings": {
+            "label": "Liquidations",
+            "link": "",
+            "card_bg": "#f47747"
+          }
+        },
+        "card_small_TnL3Mt": {
+          "type": "card_small",
+          "settings": {
+            "label": "Suppléments",
+            "link": "",
+            "card_bg": "#3f3000"
+          }
+        },
+        "card_small_BHenhr": {
+          "type": "card_small",
+          "settings": {
+            "label": "Mastication",
+            "link": "",
+            "card_bg": "#6f5c23"
+          }
+        },
+        "card_small_y8x9r9": {
+          "type": "card_small",
+          "settings": {
+            "label": "Accessoires",
+            "link": "",
+            "card_bg": "#a48a3a"
+          }
+        },
+        "voir_plus_FhKDVV": {
+          "type": "voir_plus",
+          "settings": {
+            "label": "Voir plus",
+            "link": "",
+            "card_bg": "#625a43"
+          }
+        }
+      },
+      "block_order": [
+        "card_tall_UwbwWP",
+        "card_liquidation_7AQTRz",
+        "card_small_TnL3Mt",
+        "card_small_BHenhr",
+        "card_small_y8x9r9",
+        "voir_plus_FhKDVV"
+      ],
+      "name": "Collection Grid",
+      "settings": {
+        "heading": "Nos produits",
+        "heading_size_desktop": 42,
+        "heading_size_mobile": 40,
+        "card_height_tall": 400,
+        "card_height_liquidation": 260,
+        "card_height_small": 110,
+        "card_height_voir": 130,
+        "card_height_mobile": 200,
+        "card_radius": 14,
+        "card_gap": 10,
+        "card_label_size": 44,
+        "show_paws": true,
+        "paw_svg": "shopify://shop_images/Group_1.png",
+        "paw_color": "#e8622a",
+        "section_bg": "#fffdf1",
+        "heading_color": "#2b2b2b",
+        "dot_color": "#4f5a39",
+        "content_width": 1440,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "health_section_AqDyVi": {
+      "type": "health-section",
+      "name": "Canine Health",
+      "settings": {
+        "heading": "La santé canine à la portée de tous",
+        "body_text": "<p>Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus sed et aut aborro miligen delessi nctisquos mint utempor eperum sit, ventio eicilique nonet alignatur apienis aute nam dolo totam raereprerunt offic to od mod quias moleste mporion serchitibea quo int.<br/></p><p>Nis as volupta ne nisciet laceatur, endis aut ipsuntibus, omnimpores consed quiatur molorrum ilit lignima iorent.</p>",
+        "btn_label": "En apprendre d'avantage",
+        "btn_link": "",
+        "image": "shopify://shop_images/c74b68acd88b40737f667a3ea858dccd631a58e1.jpg",
+        "badge": "shopify://shop_images/Group_23.png",
+        "image_radius": 20,
+        "image_width_desktop": 360,
+        "heading_size_desktop": 42,
+        "heading_size_mobile": 36,
+        "body_size_desktop": 20,
+        "body_size_mobile": 16,
+        "btn_size": 14,
+        "section_bg": "#465036",
+        "wave_color": "#fffdf1",
+        "text_color": "#ffffff",
+        "btn_text_color": "#fffdf1",
+        "layout_gap": 60,
+        "content_width": 1440,
+        "padding_top": 200,
+        "padding_bottom": 200
+      }
+    },
+    "custom_service_grid_cL6wja": {
+      "type": "custom-service-grid",
+      "blocks": {
+        "card_pUqhMX": {
+          "type": "card",
+          "settings": {
+            "icon": "shopify://shop_images/Group_3.png",
+            "title": "Visites à domicile",
+            "description": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus",
+            "btn_label": "Découvrir",
+            "btn_link": ""
+          }
+        },
+        "card_FjJMaH": {
+          "type": "card",
+          "settings": {
+            "icon": "shopify://shop_images/Group_15.png",
+            "title": "Promenades",
+            "description": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus",
+            "btn_label": "Découvrir",
+            "btn_link": ""
+          }
+        },
+        "card_RBU6VR": {
+          "type": "card",
+          "settings": {
+            "icon": "shopify://shop_images/Group_16.png",
+            "title": "Alimentation",
+            "description": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus",
+            "btn_label": "Découvrir",
+            "btn_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "card_pUqhMX",
+        "card_FjJMaH",
+        "card_RBU6VR"
+      ],
+      "name": "Custom Services Grid",
+      "settings": {
+        "bg_color": "#fdfbf5",
+        "primary_color": "#e97a48",
+        "card_bg_color": "#f47747",
+        "card_text_color": "#ffffff",
+        "heading": "S'offrir la\npaix d'esprit",
+        "description": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus sed et aut aborro miligen delessi nctisquos mint utempor eperum sit, ventio eicilique nonet alignatur apienis aute nam dolo totam raereprerunt offic to od mod quias moleste mporion serchitibea quo int.",
+        "show_desc_desktop": false,
+        "show_desc_mobile": true,
+        "subtitle": "et bien plus encore...",
+        "main_btn_label": "Découvrez tous nos services",
+        "main_btn_link": "",
+        "font_heading_desktop": 96,
+        "font_desc_desktop": 18,
+        "font_card_title_desktop": 20,
+        "font_card_desc_desktop": 16,
+        "font_heading_mobile": 40,
+        "font_desc_mobile": 16,
+        "font_card_title_mobile": 32,
+        "font_card_desc_mobile": 16,
+        "padding_top_desktop": 300,
+        "padding_bottom_desktop": 150,
+        "padding_top_mobile": 90,
+        "padding_bottom_mobile": 90
+      }
+    },
+    "custom_review_9CkdTc": {
+      "type": "custom-review",
+      "blocks": {
+        "review_TEg3yr": {
+          "type": "review",
+          "settings": {
+            "review_text": "« On aime beaucoup ce service. Fiable, disponible et très agréable ! »",
+            "reviewer_name": "Marie-Claude",
+            "reviewer_subtitle": "",
+            "image": "shopify://shop_images/dont_change_anything_just_make_202606181052.jpg",
+            "bg_color": "#4c6b52",
+            "text_color": "#ffffff",
+            "name_color": "#efefef",
+            "subtitle_color": "#d1d1d1"
+          }
+        },
+        "review_fiygRB": {
+          "type": "review",
+          "settings": {
+            "review_text": "« On aime beaucoup ce service. Fiable, disponible et très agréable ! »",
+            "reviewer_name": "Marie-Claude",
+            "reviewer_subtitle": "",
+            "image": "shopify://shop_images/dont_change_anything_just_make_202606181052.jpg",
+            "bg_color": "#e97a48",
+            "text_color": "#ffffff",
+            "name_color": "#efefef",
+            "subtitle_color": "#d1d1d1"
+          }
+        },
+        "review_M3TJqk": {
+          "type": "review",
+          "settings": {
+            "review_text": "« On aime beaucoup ce service. Fiable, disponible et très agréable ! »",
+            "reviewer_name": "Marie-Claude",
+            "reviewer_subtitle": "",
+            "image": "shopify://shop_images/dont_change_anything_just_make_202606181052.jpg",
+            "bg_color": "#b59c45",
+            "text_color": "#ffffff",
+            "name_color": "#efefef",
+            "subtitle_color": "#d1d1d1"
+          }
+        },
+        "review_FT64gN": {
+          "type": "review",
+          "settings": {
+            "review_text": "« On aime beaucoup ce service. Fiable, disponible et très agréable ! »",
+            "reviewer_name": "Marie-Claude",
+            "reviewer_subtitle": "",
+            "image": "shopify://shop_images/dont_change_anything_just_make_202606181052.jpg",
+            "bg_color": "#4b361b",
+            "text_color": "#ffffff",
+            "name_color": "#efefef",
+            "subtitle_color": "#d1d1d1"
+          }
+        }
+      },
+      "block_order": [
+        "review_TEg3yr",
+        "review_fiygRB",
+        "review_M3TJqk",
+        "review_FT64gN"
+      ],
+      "name": "Ticket Marquee Reviews",
+      "settings": {
+        "heading": "Ce que les clients ont à dire...",
+        "subheading": "",
+        "section_bg_color": "#fffdf1",
+        "speed_row_1": 70,
+        "speed_row_2": 70,
+        "item_gap": 30,
+        "row_gap": 40,
+        "pause_on_hover": true,
+        "padding_top_desktop": 155,
+        "padding_bottom_desktop": 220,
+        "padding_top_mobile": 50,
+        "padding_bottom_mobile": 50
+      }
+    },
+    "premium_features_KpUm8m": {
+      "type": "premium-features",
+      "blocks": {
+        "feature_DMndMd": {
+          "type": "feature",
+          "settings": {
+            "icon_image": "shopify://shop_images/icone_confiance.png",
+            "custom_svg": "",
+            "icon_width": 50,
+            "icon_height": 50,
+            "title": "Lien de confiance",
+            "description": "<p>Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus</p>"
+          }
+        },
+        "feature_Bk8WNV": {
+          "type": "feature",
+          "settings": {
+            "icon_image": "shopify://shop_images/Group_32.png",
+            "custom_svg": "",
+            "icon_width": 50,
+            "icon_height": 50,
+            "title": "Lien de confiance",
+            "description": "<p>Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus</p>"
+          }
+        },
+        "feature_HDbKBG": {
+          "type": "feature",
+          "settings": {
+            "icon_image": "shopify://shop_images/icon_adapte.png",
+            "custom_svg": "",
+            "icon_width": 50,
+            "icon_height": 50,
+            "title": "Lien de confiance",
+            "description": "<p>Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus</p>"
+          }
+        }
+      },
+      "block_order": [
+        "feature_DMndMd",
+        "feature_Bk8WNV",
+        "feature_HDbKBG"
+      ],
+      "name": "Custom Premium Features",
+      "settings": {
+        "section_width": "1440",
+        "content_alignment": "center",
+        "grid_gap": 30,
+        "card_padding_tb": 40,
+        "card_padding_lr": 30,
+        "bg_color": "#495540",
+        "card_bg_color": "#fcfbf2",
+        "icon_color": "#937736",
+        "title_color": "#6d5a2b",
+        "desc_color": "#6d5a2b",
+        "title_size_desktop": 24,
+        "title_size_mobile": 20,
+        "title_font_weight": 800,
+        "title_line_height": "1.2",
+        "title_letter_spacing": 0,
+        "desc_size_desktop": 14,
+        "desc_size_mobile": 14,
+        "desc_font_weight": 400,
+        "desc_line_height": "1.4",
+        "desc_letter_spacing": 0,
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "promo_gallery_GdAED8": {
+      "type": "promo-gallery",
+      "blocks": {
+        "image_9TMETa": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/c74b68acd88b40737f667a3ea858dccd631a58e1.jpg"
+          }
+        },
+        "image_3adTNX": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/c74b68acd88b40737f667a3ea858dccd631a58e1.jpg"
+          }
+        },
+        "image_cwDbGM": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/c74b68acd88b40737f667a3ea858dccd631a58e1.jpg"
+          }
+        },
+        "image_CVcLpM": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/c74b68acd88b40737f667a3ea858dccd631a58e1.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "image_9TMETa",
+        "image_3adTNX",
+        "image_cwDbGM",
+        "image_CVcLpM"
+      ],
+      "name": "Interactive Promo Gallery",
+      "settings": {
+        "bg_color": "#FDFBF5",
+        "heading": "Suivez-nous sur\nInstagram",
+        "btn_label": "@broetco",
+        "btn_link": "",
+        "card_bg": "#4C5844",
+        "text_color": "#FFFFFF",
+        "btn_bg": "#A2823C",
+        "btn_text_color": "#FFFFFF",
+        "padding_top_desktop": 80,
+        "padding_bottom_desktop": 80,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "custom_hero_iHiQ8m",
+    "paw_section_HTgaBa",
+    "author_section_dByf8F",
+    "collection_grid_DLLTUA",
+    "health_section_AqDyVi",
+    "custom_service_grid_cL6wja",
+    "custom_review_9CkdTc",
+    "premium_features_KpUm8m",
+    "promo_gallery_GdAED8"
+  ]
+}

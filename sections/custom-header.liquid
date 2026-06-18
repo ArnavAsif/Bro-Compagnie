@@ -1,0 +1,1199 @@
+{% comment %} custom-header.liquid {% endcomment %}
+
+{%- liquid
+  assign is_homepage = false
+  if template.name == 'index'
+    assign is_homepage = true
+  endif
+
+  assign header_bg   = section.settings.bg_color
+  assign header_text = section.settings.text_color
+  assign drawer_bg   = section.settings.drawer_bg
+  assign button_bg   = section.settings.btn_color
+  assign logo_h      = section.settings.logo_height
+-%}
+
+<style>
+  /* ── Kill Horizon native sticky ── */
+  sticky-header,
+  .shopify-section-header-sticky,
+  .shopify-section-header-hidden,
+  .header-wrapper--sticky {
+    position: static !important;
+    transform: none !important;
+    top: auto !important;
+  }
+
+  /* ── STATIC HEADER ── */
+  #ChStatic {
+    width: 100%;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    position: {% if is_homepage %}absolute{% else %}relative{% endif %};
+    {% if is_homepage %}
+    top: 0; left: 0;
+    color: #F3F0E6;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+    {% else %}
+    color: {{ header_text }};
+    {% endif %}
+  }
+
+  {% if is_homepage %}
+  #ChStatic svg path,
+  #ChStatic svg circle { stroke: #F3F0E6; }
+  {% else %}
+  #ChStatic svg path,
+  #ChStatic svg circle { stroke: {{ header_text }}; }
+  {% endif %}
+
+  /* ── INNER WRAPPER ── */
+  .ch-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  {% if is_homepage %}
+  #ChStatic .ch-inner {
+    padding: 24px 40px;
+    background: transparent;
+  }
+  {% else %}
+  #ChStatic .ch-inner {
+    background: {{ header_bg }};
+    border-radius: 16px;
+    max-width: 1440px;
+    margin: 16px auto 0;
+    padding: 14px 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+  }
+  {% endif %}
+
+  /* ── STICKY ── injected into <body> by JS ── */
+  #ChSticky {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    z-index: 3 !important;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: {{ header_text }};
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-110%);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  /* Class toggled by JS on scroll */
+  #ChSticky.ch-visible {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  #ChSticky .ch-inner {
+    background: {{ header_bg }};
+    border-radius: 16px;
+    max-width: 1440px;
+    margin: 12px auto;
+    padding: 14px 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+
+  #ChSticky svg path,
+  #ChSticky svg circle { stroke: {{ header_text }}; }
+
+  /* ── SHARED LAYOUT ── */
+  .ch-left, .ch-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .ch-left  { justify-content: flex-start; gap: 28px; }
+  .ch-right { justify-content: flex-end;   gap: 16px; }
+  .ch-center { flex: 0 0 auto; display: flex; justify-content: center; }
+
+  .ch-nav-link {
+    text-decoration: none;
+    color: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+  .ch-nav-link:hover { opacity: 0.7; }
+
+  .ch-logo img {
+    height: {{ logo_h }}px;
+    width: auto;
+    display: block;
+  }
+
+  .ch-btn {
+    background: {{ button_bg }};
+    color: #fff !important;
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .ch-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  .ch-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    color: inherit;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .ch-icon svg { width: 22px; height: 22px; }
+
+  /* ── SHOW/HIDE ── */
+  .ch-mobile  { display: none !important; }
+  .ch-desktop { display: flex !important; }
+
+  /* ── MOBILE DRAWER ── */
+  #ChDrawer {
+    position: fixed;
+    inset: 0;
+    background: {{ drawer_bg }};
+    color: {{ header_bg }};
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 30px;
+    box-sizing: border-box;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.19,1,0.22,1);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  #ChDrawer.ch-open { transform: translateX(0); }
+  body.ch-noscroll  { overflow: hidden; }
+
+  .ch-dt { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .ch-dt img { height: 40px; width: auto; filter: brightness(0);}
+  .ch-da { display: flex; align-items: center; gap: 16px; }
+  .ch-da svg path, .ch-da svg circle { stroke: {{ header_bg }}; }
+
+  .ch-db { flex: 1; display: flex; flex-direction: column; }
+
+  .ch-ds { position: relative; margin-bottom: 10px; }
+  .ch-ds input {
+    width: 100%; background: transparent; border: none;
+    border-bottom: 1px solid rgba(76,88,53,0.2);
+    padding: 12px 12px 12px 32px;
+    font-size: 16px; color: {{ header_bg }}; outline: none; box-sizing: border-box;
+  }
+  .ch-ds input::placeholder { color: rgba(76,88,53,0.5); font-weight: 600; }
+  .ch-ds svg {
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px;
+  }
+  .ch-ds svg circle, .ch-ds svg path { stroke: rgba(76,88,53,0.5); }
+
+  .ch-dn { list-style: none; padding: 0; margin: 0 0 30px; }
+  .ch-dn li { border-bottom: 1px solid rgba(76,88,53,0.2); }
+  .ch-dn a {
+    display: block; padding: 18px 0; text-decoration: none;
+    color: {{ header_bg }}; font-size: 18px; font-weight: 800;
+  }
+
+  .ch-db-btn {
+    display: block; width: 100%; text-align: center;
+    background: {{ button_bg }}; color: #fff;
+    padding: 16px; border-radius: 8px;
+    font-weight: 800; font-size: 16px;
+    text-decoration: none; box-sizing: border-box;
+  }
+
+  .ch-df { text-align: center; margin-top: auto; padding-top: 30px; }
+  .ch-df h4 { font-size: 16px; font-weight: 800; color: {{ header_bg }}; margin-bottom: 20px; }
+  .ch-soc { display: flex; justify-content: center; gap: 24px; margin-bottom: 30px; }
+  .ch-soc a { color: {{ header_bg }}; }
+  .ch-soc svg { width: 28px; height: 28px; fill: {{ header_bg }}; }
+  .ch-leg {
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 500; color: {{ header_bg }};
+  }
+  .ch-leg a { color: inherit; text-decoration: none; }
+
+  /* ── LAPTOP FIX (992px–1279px) ── */
+  @media (min-width: 992px) and (max-width: 1279px) {
+    .ch-nav-link {
+      font-size: 13px;
+      gap: 18px;
+    }
+    .ch-left { gap: 18px; }
+    .ch-right { gap: 10px; }
+
+    {% if is_homepage %}
+    #ChStatic .ch-inner {
+      padding: 18px 28px;
+    }
+    {% else %}
+    #ChStatic .ch-inner {
+      padding: 11px 20px;
+      margin: 12px 24px 0;
+      max-width: calc(100% - 48px);
+    }
+    {% endif %}
+
+    #ChSticky .ch-inner {
+      padding: 11px 20px;
+      margin: 10px 24px;
+      max-width: calc(100% - 48px);
+    }
+
+    .ch-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    .ch-logo img {
+      height: {{ logo_h | minus: 6 }}px;
+    }
+
+    #ChSticky .ch-logo img {
+      height: {{ logo_h | minus: 6 }}px;
+    }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 991px) {
+    .ch-mobile  { display: flex !important; }
+    .ch-desktop { display: none  !important; }
+
+    {% if is_homepage %}
+    #ChStatic .ch-inner {
+      border-radius: 12px !important;
+      margin: 10px 16px !important;
+      padding: 12px 16px !important;
+      max-width: calc(100% - 32px) !important;
+    }
+    {% else %}
+    #ChStatic .ch-inner {
+      border-radius: 12px !important;
+      margin: 10px 16px !important;
+      padding: 12px 16px !important;
+      max-width: calc(100% - 32px) !important;
+    }
+    {% endif %}
+
+    #ChSticky .ch-inner {
+      border-radius: 12px !important;
+      margin: 10px 16px !important;
+      padding: 12px 16px !important;
+      max-width: calc(100% - 32px) !important;
+    }
+
+    .ch-logo img { height: 36px !important; }
+    #ChSticky .ch-logo img { height: 36px !important; }
+  }
+
+  /* ════════════════════════════════════════
+     SEARCH OVERLAY
+  ════════════════════════════════════════ */
+  #ChSearchOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999998;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  #ChSearchOverlay.ch-s-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Backdrop */
+  .ch-s-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Panel */
+  .ch-s-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 700px;
+    margin: 80px 20px 0;
+    background: {{ header_bg }};
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+    transform: translateY(-20px) scale(0.97);
+    transition: transform 0.35s cubic-bezier(0.19,1,0.22,1);
+  }
+  #ChSearchOverlay.ch-s-open .ch-s-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  /* Input row */
+  .ch-s-inputrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .ch-s-inputrow svg {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    opacity: 0.7;
+  }
+  .ch-s-inputrow svg path,
+  .ch-s-inputrow svg circle { stroke: {{ header_text }}; }
+
+  #ChSearchInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 18px;
+    font-weight: 600;
+    color: {{ header_text }};
+    caret-color: {{ button_bg }};
+  }
+  #ChSearchInput::placeholder {
+    color: rgba(243,240,230,0.45);
+    font-weight: 400;
+  }
+
+  .ch-s-close {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .ch-s-close:hover { background: rgba(255,255,255,0.2); }
+  .ch-s-close svg { width: 16px; height: 16px; }
+  .ch-s-close svg path { stroke: {{ header_text }}; }
+
+  /* Results */
+  .ch-s-results {
+    max-height: 480px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  .ch-s-results::-webkit-scrollbar { width: 4px; }
+  .ch-s-results::-webkit-scrollbar-track { background: transparent; }
+  .ch-s-results::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+  }
+
+  /* Section label */
+  .ch-s-label {
+    padding: 10px 24px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(243,240,230,0.45);
+  }
+
+  /* Product item */
+  .ch-s-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 24px;
+    text-decoration: none;
+    color: {{ header_text }};
+    transition: background 0.15s;
+    border-radius: 0;
+  }
+  .ch-s-item:hover {
+    background: rgba(255,255,255,0.07);
+  }
+  .ch-s-item:hover .ch-s-item-arrow { opacity: 1; transform: translateX(0); }
+
+  .ch-s-img {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .ch-s-img-placeholder {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ch-s-img-placeholder svg { width: 22px; height: 22px; opacity: 0.3; }
+  .ch-s-img-placeholder svg path { stroke: {{ header_text }}; }
+
+  .ch-s-info { flex: 1; min-width: 0; }
+  .ch-s-title {
+    font-size: 14px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .ch-s-title em {
+    font-style: normal;
+    color: {{ button_bg }};
+  }
+  .ch-s-meta {
+    font-size: 12px;
+    opacity: 0.55;
+  }
+  .ch-s-price {
+    font-size: 14px; font-weight: 700;
+    color: {{ button_bg }};
+    white-space: nowrap;
+  }
+  .ch-s-item-arrow {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .ch-s-item-arrow svg { width: 16px; height: 16px; }
+  .ch-s-item-arrow svg path { stroke: {{ header_text }}; }
+
+  /* Query suggestion */
+  .ch-s-query {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 24px;
+    text-decoration: none;
+    color: {{ header_text }};
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .ch-s-query:hover { background: rgba(255,255,255,0.07); }
+  .ch-s-query svg { width: 16px; height: 16px; opacity: 0.45; flex-shrink: 0; }
+  .ch-s-query svg path { stroke: {{ header_text }}; }
+
+  /* Empty / loading states */
+  .ch-s-empty {
+    padding: 32px 24px;
+    text-align: center;
+    color: rgba(243,240,230,0.45);
+    font-size: 14px;
+  }
+  .ch-s-spinner {
+    display: flex; justify-content: center; padding: 28px;
+  }
+  .ch-s-spinner::after {
+    content: '';
+    width: 28px; height: 28px;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-top-color: {{ button_bg }};
+    border-radius: 50%;
+    animation: ch-spin 0.7s linear infinite;
+  }
+  @keyframes ch-spin { to { transform: rotate(360deg); } }
+
+  /* View all footer */
+  .ch-s-footer {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 24px;
+  }
+  .ch-s-viewall {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    color: {{ header_text }};
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .ch-s-viewall:hover { opacity: 1; }
+  .ch-s-viewall svg { width: 14px; height: 14px; }
+  .ch-s-viewall svg path { stroke: {{ header_text }}; }
+</style>
+
+{%- comment -%} ── STATIC HEADER ── {%- endcomment -%}
+<header id="ChStatic">
+  <div class="ch-inner">
+
+    <nav class="ch-left ch-desktop">
+      {%- for link in linklists[section.settings.menu].links -%}
+        <a href="{{ link.url }}" class="ch-nav-link">{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+
+    <div class="ch-center">
+      <a href="/" class="ch-logo">
+        {%- if section.settings.logo != blank -%}
+          <img src="{{ section.settings.logo | image_url: width: 400 }}" alt="{{ shop.name }}">
+        {%- else -%}
+          <span style="font-size:20px;font-weight:800;color:inherit;">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <div class="ch-right ch-desktop">
+      <a href="{{ section.settings.btn_link }}" class="ch-btn">{{ section.settings.btn_text }}</a>
+      <button class="ch-icon ch-search-trigger" id="ChSearchBtn" aria-label="Search">
+        <svg fill="none" viewBox="0 0 24 24" stroke="{{ header_text }}" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-4-4"/>
+        </svg>
+      </button>
+      <a href="/cart" class="ch-icon" aria-label="Cart">
+        <svg fill="none" viewBox="0 0 24 24" stroke="{{ header_text }}" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="ch-right ch-mobile">
+      <a href="/cart" class="ch-icon" aria-label="Cart">
+        <svg fill="none" viewBox="0 0 24 24" {% if is_homepage %}stroke="#F3F0E6"{% else %}stroke="{{ header_text }}"{% endif %} stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+      </a>
+      <button class="ch-icon ch-ham" aria-label="Menu">
+        <svg fill="none" viewBox="0 0 24 24" {% if is_homepage %}stroke="#F3F0E6"{% else %}stroke="{{ header_text }}"{% endif %} stroke-width="2">
+          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+{%- comment -%} ── MOBILE DRAWER ── {%- endcomment -%}
+<div id="ChDrawer">
+
+  <div class="ch-dt">
+    <a href="/">
+      {%- if section.settings.logo != blank -%}
+        <img src="{{ section.settings.logo | image_url: width: 300 }}" alt="{{ shop.name }}">
+      {%- else -%}
+        <span style="font-size:20px;font-weight:800;">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+    <div class="ch-da">
+      <a href="/cart" class="ch-icon" aria-label="Cart">
+        <svg fill="none" viewBox="0 0 24 24" stroke="{{ header_bg }}" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+      </a>
+      <button class="ch-icon ch-close" aria-label="Close">
+        <svg fill="none" viewBox="0 0 24 24" stroke="{{ header_bg }}" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ch-db">
+    <form action="/search" method="get" class="ch-ds">
+      <svg fill="none" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-width="2" d="M20 20l-4-4"/>
+      </svg>
+      <input type="text" name="q" placeholder="Rechercher" aria-label="Search">
+    </form>
+
+    <ul class="ch-dn">
+      {%- for link in linklists[section.settings.menu].links -%}
+        <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+      {%- endfor -%}
+    </ul>
+
+    <a href="{{ section.settings.btn_link }}" class="ch-db-btn">{{ section.settings.btn_text }}</a>
+  </div>
+
+  <div class="ch-df">
+    <h4>Nous suivre</h4>
+    <div class="ch-soc">
+      <a href="{{ section.settings.social_ig }}" target="_blank" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+      </a>
+      <a href="{{ section.settings.social_fb }}" target="_blank" aria-label="Facebook">
+        <svg viewBox="0 0 24 24"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>
+      </a>
+      <a href="{{ section.settings.social_tt }}" target="_blank" aria-label="TikTok">
+        <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93v7.2c0 1.53-.33 3.09-1.09 4.41-1.06 1.83-2.95 3.09-5.06 3.26-2.18.17-4.45-.33-6.1-1.77-1.61-1.42-2.52-3.63-2.27-5.78.23-2.02 1.46-3.87 3.21-4.8 1.63-.87 3.62-1.02 5.42-.45v4.22c-1.19-.38-2.61-.26-3.53.6-1.14 1.05-1.16 2.92-.15 4.02.94.99 2.58 1.25 3.84.66.93-.43 1.52-1.38 1.52-2.39V0h.15z"/></svg>
+      </a>
+    </div>
+    <div class="ch-leg">
+      <a href="/policies/privacy-policy">Privacité, termes et conditions</a>
+      <span>❖</span>
+      <a href="/policies/privacy-policy">Cookies</a>
+    </div>
+  </div>
+
+</div>
+
+{%- comment -%} ── SEARCH OVERLAY ── {%- endcomment -%}
+<div id="ChSearchOverlay" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="ch-s-backdrop" id="ChSearchBackdrop"></div>
+  <div class="ch-s-panel">
+    <div class="ch-s-inputrow">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-4-4"/>
+      </svg>
+      <input
+        type="text"
+        id="ChSearchInput"
+        placeholder="Search products…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search"
+      >
+      <button class="ch-s-close" id="ChSearchClose" aria-label="Close search">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ch-s-results" id="ChSearchResults">
+      <div class="ch-s-empty">Start typing to find products…</div>
+    </div>
+    <div class="ch-s-footer" id="ChSearchFooter" style="display:none;">
+      <a href="/search?q=" id="ChSearchViewAll" class="ch-s-viewall">
+        View all results
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── CONFIG (Liquid → JS) ─────────────────────────────── */
+  var IS_HP     = {{ is_homepage | json }};
+  var THRESHOLD = 80;
+
+  /* ── BUILD STICKY ELEMENT ─────────────────────────────── */
+  function buildSticky() {
+    var old = document.getElementById('ChSticky');
+    if (old) old.parentNode.removeChild(old);
+
+    var logoHTML = {% if section.settings.logo != blank %}
+      '<img src="{{ section.settings.logo | image_url: width: 400 }}" alt="{{ shop.name | escape }}" style="height:{{ logo_h }}px;width:auto;display:block;">'
+    {% else %}
+      '<span style="font-size:20px;font-weight:800;color:inherit;">{{ shop.name | escape }}</span>'
+    {% endif %};
+
+    var navHTML = '';
+    {%- for link in linklists[section.settings.menu].links -%}
+    navHTML += '<a href="{{ link.url | escape }}" class="ch-nav-link">{{ link.title | escape }}</a>';
+    {%- endfor -%}
+
+    var el = document.createElement('div');
+    el.id = 'ChSticky';
+
+    el.setAttribute('style', [
+      'position:fixed',
+      'top:0',
+      'left:0',
+      'width:100%',
+      'z-index:3',
+      'font-family:"Helvetica Neue",Helvetica,Arial,sans-serif',
+      'color:{{ header_text }}',
+      'pointer-events:none',
+      'opacity:0',
+      'transform:translateY(-110%)',
+      'transition:opacity 0.35s ease,transform 0.35s ease'
+    ].join('!important;') + '!important');
+
+    el.innerHTML =
+      '<div class="ch-inner" style="' + [
+        'background:{{ header_bg }}',
+        'border-radius:16px',
+        'max-width:1440px',
+        'margin:12px auto',
+        'padding:14px 28px',
+        'box-shadow:0 8px 32px rgba(0,0,0,0.18)',
+        'display:flex',
+        'align-items:center',
+        'justify-content:space-between',
+        'box-sizing:border-box',
+        'width:100%'
+      ].join(';') + '">' +
+
+        '<nav style="flex:1;display:flex;align-items:center;gap:28px;">' +
+          navHTML +
+        '</nav>' +
+
+        '<div style="flex:0 0 auto;">' +
+          '<a href="/" style="text-decoration:none;color:inherit;">' + logoHTML + '</a>' +
+        '</div>' +
+
+        '<div style="flex:1;display:flex;align-items:center;justify-content:flex-end;gap:16px;">' +
+          '<a href="{{ section.settings.btn_link | escape }}" style="background:{{ button_bg }};color:#fff;padding:10px 22px;border-radius:50px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;">{{ section.settings.btn_text | escape }}</a>' +
+          '<button class="ch-search-trigger" style="background:none;border:none;cursor:pointer;display:flex;align-items:center;padding:4px;">' +
+            '<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="{{ header_text }}" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-4-4"/></svg>' +
+          '</button>' +
+          '<a href="/cart" style="display:flex;align-items:center;padding:4px;color:inherit;text-decoration:none;">' +
+            '<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="{{ header_text }}" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' +
+          '</a>' +
+          '<button class="ch-ham" style="background:none;border:none;cursor:pointer;display:none;align-items:center;padding:4px;">' +
+            '<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="{{ header_text }}" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>' +
+          '</button>' +
+        '</div>' +
+
+      '</div>';
+
+    document.body.appendChild(el);
+    applyMobileSticky(el);
+    return el;
+  }
+
+  function applyMobileSticky(el) {
+    if (!el) return;
+    var isMobile = window.innerWidth <= 991;
+    var isLaptop = window.innerWidth >= 992 && window.innerWidth <= 1279;
+    var inner = el.firstElementChild;
+    if (!inner) return;
+
+    if (isMobile) {
+      inner.style.setProperty('border-radius',  '12px',                    'important');
+      inner.style.setProperty('margin',         '10px 16px',               'important');
+      inner.style.setProperty('padding',        '12px 16px',               'important');
+      inner.style.setProperty('max-width',      'calc(100% - 32px)',        'important');
+      var nav  = inner.querySelector('nav');
+      var ham  = inner.querySelector('.ch-ham');
+      var btn  = inner.querySelector('a[href="{{ section.settings.btn_link | escape }}"]');
+      var srch = inner.querySelector('.ch-search-trigger');
+      if (nav)  nav.style.display  = 'none';
+      if (ham)  ham.style.display  = 'flex';
+      if (btn)  btn.style.display  = 'none';
+      if (srch) srch.style.display = 'none';
+    } else if (isLaptop) {
+      inner.style.setProperty('border-radius', '16px', 'important');
+      inner.style.setProperty('margin', '10px 24px', 'important');
+      inner.style.setProperty('padding', '11px 20px', 'important');
+      inner.style.setProperty('max-width', 'calc(100% - 48px)', 'important');
+      var nav2  = el.querySelector('nav');
+      var ham2  = el.querySelector('.ch-ham');
+      var btn2  = el.querySelector('a[href="{{ section.settings.btn_link | escape }}"]');
+      var srch2 = el.querySelector('.ch-search-trigger');
+      if (nav2)  { nav2.style.display = 'flex'; nav2.style.gap = '18px'; }
+      if (ham2)  ham2.style.display  = 'none';
+      if (btn2)  btn2.style.display  = '';
+      if (srch2) srch2.style.display = '';
+    } else {
+      var inner3 = el.firstElementChild;
+      if (inner3) {
+        inner3.style.setProperty('border-radius', '16px', 'important');
+        inner3.style.setProperty('margin', '12px auto', 'important');
+        inner3.style.setProperty('padding', '14px 28px', 'important');
+        inner3.style.setProperty('max-width', '1440px', 'important');
+      }
+      var nav3  = el.querySelector('nav');
+      var ham3  = el.querySelector('.ch-ham');
+      var btn3  = el.querySelector('a[href="{{ section.settings.btn_link | escape }}"]');
+      var srch3 = el.querySelector('.ch-search-trigger');
+      if (nav3)  nav3.style.display  = 'flex';
+      if (ham3)  ham3.style.display  = 'none';
+      if (btn3)  btn3.style.display  = '';
+      if (srch3) srch3.style.display = '';
+    }
+  }
+
+  /* ── STATE ────────────────────────────────────────────── */
+  var stickyEl   = null;
+  var staticEl   = null;
+  var drawer     = null;
+  var sentinelEl = null;
+  var observer   = null;
+  var ticking    = false;
+
+  function getScrollY() {
+    return window.pageYOffset
+      || (document.documentElement ? document.documentElement.scrollTop : 0)
+      || (document.body ? document.body.scrollTop : 0)
+      || 0;
+  }
+
+  function setStickyVisible(scrolled) {
+    if (stickyEl) {
+      if (scrolled) {
+        stickyEl.style.setProperty('opacity',   '1',              'important');
+        stickyEl.style.setProperty('transform', 'translateY(0)',  'important');
+        stickyEl.style.setProperty('pointer-events', 'auto',      'important');
+      } else {
+        stickyEl.style.setProperty('opacity',   '0',              'important');
+        stickyEl.style.setProperty('transform', 'translateY(-110%)', 'important');
+        stickyEl.style.setProperty('pointer-events', 'none',      'important');
+      }
+    }
+    if (IS_HP && staticEl) {
+      staticEl.style.opacity       = scrolled ? '0' : '1';
+      staticEl.style.pointerEvents = scrolled ? 'none' : '';
+    }
+  }
+
+  function applyState() {
+    setStickyVisible(getScrollY() > THRESHOLD);
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      applyState();
+      ticking = false;
+    });
+  }
+
+  function createSentinel() {
+    var old = document.getElementById('ChSentinel');
+    if (old) old.parentNode.removeChild(old);
+    var s = document.createElement('div');
+    s.id = 'ChSentinel';
+    s.setAttribute('aria-hidden', 'true');
+    s.style.cssText = 'position:absolute;top:' + THRESHOLD + 'px;left:0;width:1px;height:1px;pointer-events:none;opacity:0;';
+    document.body.insertBefore(s, document.body.firstChild);
+    return s;
+  }
+
+  function initObserver() {
+    if (observer) { observer.disconnect(); observer = null; }
+    if (!sentinelEl) return;
+
+    if (!('IntersectionObserver' in window)) {
+      window.addEventListener('scroll',   onScroll, { passive: true });
+      document.addEventListener('scroll', onScroll, { passive: true });
+      applyState();
+      return;
+    }
+
+    observer = new IntersectionObserver(function (entries) {
+      setStickyVisible(!entries[0].isIntersecting);
+    }, { root: null, threshold: 0 });
+    observer.observe(sentinelEl);
+
+    window.addEventListener('scroll',   onScroll, { passive: true });
+    document.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ── DRAWER ───────────────────────────────────────────── */
+  function openDrawer()  {
+    if (drawer) drawer.classList.add('ch-open');
+    document.body.classList.add('ch-noscroll');
+  }
+  function closeDrawer() {
+    if (drawer) drawer.classList.remove('ch-open');
+    document.body.classList.remove('ch-noscroll');
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.ch-ham'))   openDrawer();
+    if (e.target.closest('.ch-close')) closeDrawer();
+  });
+
+  /* ════════════════════════════════════════
+     SEARCH OVERLAY
+  ════════════════════════════════════════ */
+  var searchOverlay  = null;
+  var searchInput    = null;
+  var searchResults  = null;
+  var searchFooter   = null;
+  var searchViewAll  = null;
+  var searchDebounce = null;
+  var searchCache    = {};
+  var searchOpen     = false;
+  var currentQuery   = '';
+
+  function formatMoney(cents) {
+    if (!cents && cents !== 0) return '';
+    var amount = (cents / 100).toFixed(2);
+    return amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function highlightMatch(text, query) {
+    if (!query) return text;
+    var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('(' + escaped + ')', 'gi');
+    return text.replace(re, '<em>$1</em>');
+  }
+
+  function openSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.add('ch-s-open');
+    document.body.classList.add('ch-noscroll');
+    searchOpen = true;
+    setTimeout(function () {
+      if (searchInput) searchInput.focus();
+    }, 80);
+  }
+
+  function closeSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.remove('ch-s-open');
+    document.body.classList.remove('ch-noscroll');
+    searchOpen = false;
+    if (searchInput) searchInput.value = '';
+    currentQuery = '';
+    renderEmpty();
+    if (searchFooter) searchFooter.style.display = 'none';
+  }
+
+  function renderEmpty(msg) {
+    if (!searchResults) return;
+    searchResults.innerHTML = '<div class="ch-s-empty">' + (msg || 'Start typing to find products…') + '</div>';
+  }
+
+  function renderSpinner() {
+    if (!searchResults) return;
+    searchResults.innerHTML = '<div class="ch-s-spinner"></div>';
+  }
+
+  function renderResults(data, query) {
+    if (!searchResults) return;
+    var products = (data.resources && data.resources.results && data.resources.results.products) || [];
+    var queries  = (data.resources && data.resources.results && data.resources.results.queries) || [];
+
+    if (!products.length && !queries.length) {
+      renderEmpty('No results for "' + query + '"');
+      if (searchFooter) searchFooter.style.display = 'none';
+      return;
+    }
+
+    var html = '';
+
+    /* Query suggestions */
+    if (queries.length) {
+      html += '<div class="ch-s-label">Suggestions</div>';
+      queries.slice(0, 3).forEach(function (q) {
+        html +=
+          '<a href="/search?q=' + encodeURIComponent(q.text) + '" class="ch-s-query">' +
+            '<svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4-4m0 0A7 7 0 105 5a7 7 0 0012 12z"/></svg>' +
+            highlightMatch(q.text, query) +
+          '</a>';
+      });
+    }
+
+    /* Products */
+    if (products.length) {
+      html += '<div class="ch-s-label">Products</div>';
+      products.slice(0, 5).forEach(function (p) {
+        var imgHTML = p.image
+          ? '<img class="ch-s-img" src="' + p.image + '" alt="' + p.title.replace(/"/g, '&quot;') + '" loading="lazy">'
+          : '<div class="ch-s-img-placeholder"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3 20.25h18v-15a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 5.25v15zm10.5-11.25h.008v.008h-.008V9z"/></svg></div>';
+
+        var priceHTML = '';
+        if (p.price) {
+          priceHTML = '<span class="ch-s-price">{{ shop.currency }} ' + formatMoney(p.price) + '</span>';
+        }
+
+        var vendorHTML = p.vendor
+          ? '<span class="ch-s-meta">' + p.vendor + '</span>'
+          : '';
+
+        html +=
+          '<a href="' + p.url + '" class="ch-s-item">' +
+            imgHTML +
+            '<div class="ch-s-info">' +
+              '<div class="ch-s-title">' + highlightMatch(p.title, query) + '</div>' +
+              vendorHTML +
+            '</div>' +
+            priceHTML +
+            '<span class="ch-s-item-arrow"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span>' +
+          '</a>';
+      });
+    }
+
+    searchResults.innerHTML = html;
+
+    /* Footer */
+    if (searchViewAll) searchViewAll.href = '/search?q=' + encodeURIComponent(query);
+    if (searchFooter)  searchFooter.style.display = '';
+  }
+
+  function doSearch(query) {
+    if (!query || query.length < 1) {
+      renderEmpty();
+      if (searchFooter) searchFooter.style.display = 'none';
+      return;
+    }
+
+    currentQuery = query;
+
+    if (searchCache[query]) {
+      renderResults(searchCache[query], query);
+      return;
+    }
+
+    renderSpinner();
+
+    var url = '/search/suggest.json?q=' + encodeURIComponent(query) +
+              '&resources[type]=product,query&resources[limit]=6&resources[options][unavailable_products]=last';
+
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        searchCache[query] = data;
+        if (query === currentQuery) renderResults(data, query);
+      })
+      .catch(function () {
+        if (query === currentQuery) renderEmpty('Something went wrong. Try again.');
+      });
+  }
+
+  function initSearch() {
+    searchOverlay = document.getElementById('ChSearchOverlay');
+    searchInput   = document.getElementById('ChSearchInput');
+    searchResults = document.getElementById('ChSearchResults');
+    searchFooter  = document.getElementById('ChSearchFooter');
+    searchViewAll = document.getElementById('ChSearchViewAll');
+
+    if (!searchOverlay) return;
+
+    /* Open triggers — static + sticky (delegated) */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.ch-search-trigger')) {
+        e.preventDefault();
+        openSearch();
+      }
+      if (e.target.closest('#ChSearchClose') || e.target === searchOverlay || e.target.closest('.ch-s-backdrop')) {
+        closeSearch();
+      }
+    });
+
+    /* Keyboard */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && searchOpen) closeSearch();
+      /* Arrow key navigation in results */
+      if (searchOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        var items = searchResults.querySelectorAll('.ch-s-item, .ch-s-query');
+        var focused = searchResults.querySelector(':focus');
+        var idx = Array.prototype.indexOf.call(items, focused);
+        if (e.key === 'ArrowDown') idx = Math.min(idx + 1, items.length - 1);
+        else                        idx = Math.max(idx - 1, 0);
+        if (items[idx]) items[idx].focus();
+      }
+    });
+
+    /* Input with debounce */
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        var q = this.value.trim();
+        clearTimeout(searchDebounce);
+        if (!q) {
+          renderEmpty();
+          if (searchFooter) searchFooter.style.display = 'none';
+          return;
+        }
+        searchDebounce = setTimeout(function () { doSearch(q); }, 220);
+      });
+
+      /* Submit on Enter */
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && this.value.trim()) {
+          window.location.href = '/search?q=' + encodeURIComponent(this.value.trim());
+        }
+      });
+    }
+  }
+
+  /* ── INIT ─────────────────────────────────────────────── */
+  function init() {
+    staticEl   = document.getElementById('ChStatic');
+    drawer     = document.getElementById('ChDrawer');
+    stickyEl   = buildSticky();
+    sentinelEl = createSentinel();
+
+    initObserver();
+    initSearch();
+
+    window.addEventListener('resize', function () {
+      applyMobileSticky(stickyEl);
+      applyState();
+    }, { passive: true });
+
+    applyState();
+    setTimeout(applyState, 150);
+    setTimeout(applyState, 500);
+    window.addEventListener('load', applyState);
+  }
+
+  /* ── BOOT ─────────────────────────────────────────────── */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  document.addEventListener('shopify:section:load', function (ev) {
+    if (ev.target && ev.target.querySelector('#ChStatic')) {
+      var oldSticky = document.getElementById('ChSticky');
+      if (oldSticky) oldSticky.parentNode.removeChild(oldSticky);
+      var oldSentinel = document.getElementById('ChSentinel');
+      if (oldSentinel) oldSentinel.parentNode.removeChild(oldSentinel);
+      if (observer) { observer.disconnect(); observer = null; }
+      staticEl = null; stickyEl = null; sentinelEl = null;
+      searchCache = {};
+      init();
+    }
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "settings": [
+    { "type": "header",    "content": "Navigation" },
+    { "type": "link_list", "id": "menu",      "label": "Menu",            "default": "main-menu" },
+    { "type": "header",    "content": "Logo" },
+    { "type": "image_picker", "id": "logo",   "label": "Logo Image" },
+    {
+      "type": "range", "id": "logo_height",
+      "min": 20, "max": 100, "step": 2, "unit": "px",
+      "label": "Desktop Logo Height", "default": 46
+    },
+    { "type": "header", "content": "Call to action" },
+    { "type": "text", "id": "btn_text", "label": "Button Text",  "default": "Boutique" },
+    { "type": "url",  "id": "btn_link", "label": "Button Link" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color",   "label": "Header / Card Background", "default": "#4F5A39" },
+    { "type": "color", "id": "text_color", "label": "Text & Icons",             "default": "#F3F0E6" },
+    { "type": "color", "id": "drawer_bg",  "label": "Mobile Drawer Background", "default": "#F9F8EB" },
+    { "type": "color", "id": "btn_color",  "label": "Button Color",             "default": "#EF7A4D" },
+    { "type": "header", "content": "Social Links" },
+    { "type": "url", "id": "social_ig", "label": "Instagram" },
+    { "type": "url", "id": "social_fb", "label": "Facebook" },
+    { "type": "url", "id": "social_tt", "label": "TikTok" }
+  ],
+  "presets": [{ "name": "Custom Header" }]
+}
+{% endschema %}

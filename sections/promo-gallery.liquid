@@ -1,0 +1,691 @@
+{%- comment -%}
+  Section: Custom Promo Gallery (Slider & Grid)
+  Version: 2.1 - Scroll, Selection & Click Fixed
+{%- endcomment -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --card-bg: {{ section.settings.card_bg }};
+    --text-color: {{ section.settings.text_color }};
+    --btn-bg: {{ section.settings.btn_bg }};
+    --btn-text: {{ section.settings.btn_text_color }};
+    --card-size: 300px;
+    --card-center-size: 380px;
+    --gap: 20px;
+
+    background-color: var(--bg-color);
+    padding-top: {{ section.settings.padding_top_desktop }}px;
+    padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+    /* Guaranteed fix for body horizontal scroll */
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  @media screen and (max-width: 768px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top_mobile }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    }
+  }
+
+  /* ─── Visibility ─── */
+  .cpg-hide-mobile { display: block; }
+  .cpg-hide-desktop { display: none; }
+
+  @media screen and (max-width: 768px) {
+    .cpg-hide-mobile { display: none !important; }
+    .cpg-hide-desktop { display: block; }
+  }
+
+  /* ═══════════════════════════════════════
+     DESKTOP SLIDER
+  ═══════════════════════════════════════ */
+
+  .cpg-slider-wrapper {
+    height: var(--card-center-size);
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    /* Fix: Prevent text selection and default browser swiping */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .cpg-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    overflow: visible;
+    gap: var(--gap);
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .cpg-track.is-animating {
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .cpg-track.no-transition {
+    transition: none !important;
+  }
+
+  /* ─── Card Base ─── */
+  .cpg-card {
+    flex: 0 0 var(--card-size);
+    height: var(--card-size);
+    width: var(--card-size);
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transform: scale(0.79);
+    transform-origin: center center;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                box-shadow 0.5s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  }
+
+  .cpg-card.is-center {
+    transform: scale(1);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+    z-index: 2;
+  }
+
+  /* ─── Card Image ─── */
+  .cpg-card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.45s ease;
+    border-radius: 20px;
+  }
+  
+  /* Fix: Prevent default image ghost drag that ruins smoothness */
+  .cpg-card img,
+  .cpg-card svg {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  .cpg-card-img.placeholder-svg {
+    padding: 30px;
+    background: #eee;
+  }
+
+  /* ─── Promo Overlay ─── */
+  .cpg-promo-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: var(--card-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    border-radius: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .cpg-card.is-center .cpg-card-img {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cpg-card.is-center .cpg-promo-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cpg-promo-overlay h3 {
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0 0 20px;
+    line-height: 1.25;
+  }
+
+  .cpg-promo-overlay a.cpg-btn {
+    display: inline-block;
+    background-color: var(--btn-bg);
+    color: var(--btn-text) !important;
+    padding: 11px 28px;
+    border-radius: 50px;
+    font-size: clamp(14px, 1.4vw, 18px);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    letter-spacing: 0.02em;
+  }
+  .cpg-promo-overlay a.cpg-btn:hover {
+    transform: scale(1.06);
+    opacity: 0.92;
+  }
+
+  /* ─── Nav Dots ─── */
+  .cpg-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .cpg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--btn-bg);
+    opacity: 0.3;
+    cursor: pointer;
+    transition: opacity 0.3s, transform 0.3s;
+    border: none;
+    padding: 0;
+  }
+  .cpg-dot.is-active {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  /* ═══════════════════════════════════════
+     MOBILE GRID
+  ═══════════════════════════════════════ */
+  .cpg-mobile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+    padding: 0 16px;
+    max-width: 480px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .cpg-m-item:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .cpg-m-item:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .cpg-m-promo { grid-column: 1 / -1; grid-row: 2; }
+  .cpg-m-item:nth-child(3) { grid-column: 1; grid-row: 3; }
+  .cpg-m-item:nth-child(4) { grid-column: 2; grid-row: 3; }
+  .cpg-m-item:nth-child(n+5) { display: none !important; }
+
+  .cpg-m-item {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #eee;
+  }
+  .cpg-m-item img,
+  .cpg-m-item svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cpg-m-promo {
+    background-color: var(--card-bg);
+    border-radius: 14px;
+    padding: 36px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .cpg-m-promo h3 {
+    font-size: clamp(20px, 5vw, 26px);
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0;
+    line-height: 1.25;
+  }
+  .cpg-m-promo a.cpg-btn {
+    display: inline-block;
+    background-color: var(--btn-bg);
+    color: var(--btn-text) !important;
+    padding: 10px 26px;
+    border-radius: 50px;
+    font-size: clamp(14px, 4vw, 18px);
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>
+
+<!-- ═══ DESKTOP SLIDER ═══ -->
+<div class="cpg-hide-mobile">
+  <div class="cpg-slider-wrapper">
+    <div class="cpg-track" id="cpg-track-{{ section.id }}">
+      {%- assign total_blocks = section.blocks.size -%}
+
+      {%- comment -%} Clone set A {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <div class="cpg-card cpg-clone" aria-hidden="true">
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 760 | image_tag: class: 'cpg-card-img', loading: 'lazy', alt: '', draggable: 'false' }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'cpg-card-img' }}
+          {%- endif -%}
+          <div class="cpg-promo-overlay">
+            {%- if section.settings.heading != blank -%}
+              <h3>{{ section.settings.heading | newline_to_br }}</h3>
+            {%- endif -%}
+            {%- if section.settings.btn_label != blank -%}
+              <a class="cpg-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+
+      {%- comment -%} Real cards {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <div class="cpg-card" {{ block.shopify_attributes }} data-index="{{ forloop.index0 }}">
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 760 | image_tag: class: 'cpg-card-img', loading: 'lazy', alt: '', draggable: 'false' }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'cpg-card-img' }}
+          {%- endif -%}
+          <div class="cpg-promo-overlay">
+            {%- if section.settings.heading != blank -%}
+              <h3>{{ section.settings.heading | newline_to_br }}</h3>
+            {%- endif -%}
+            {%- if section.settings.btn_label != blank -%}
+              <a class="cpg-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+
+      {%- comment -%} Clone set B {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <div class="cpg-card cpg-clone" aria-hidden="true">
+          {%- if block.settings.image != blank -%}
+            {{ block.settings.image | image_url: width: 760 | image_tag: class: 'cpg-card-img', loading: 'lazy', alt: '', draggable: 'false' }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'cpg-card-img' }}
+          {%- endif -%}
+          <div class="cpg-promo-overlay">
+            {%- if section.settings.heading != blank -%}
+              <h3>{{ section.settings.heading | newline_to_br }}</h3>
+            {%- endif -%}
+            {%- if section.settings.btn_label != blank -%}
+              <a class="cpg-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <!-- Dots -->
+  <div class="cpg-dots" id="cpg-dots-{{ section.id }}">
+    {%- for block in section.blocks -%}
+      <button class="cpg-dot{% if forloop.first %} is-active{% endif %}" 
+              data-index="{{ forloop.index0 }}" 
+              aria-label="Go to slide {{ forloop.index }}"></button>
+    {%- endfor -%}
+  </div>
+</div>
+
+<!-- ═══ MOBILE GRID ═══ -->
+<div class="cpg-hide-desktop">
+  <div class="cpg-mobile-grid">
+    {%- for block in section.blocks -%}
+      <div class="cpg-m-item" {{ block.shopify_attributes }}>
+        {%- if block.settings.image != blank -%}
+          {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: '' }}
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: '' }}
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+    <div class="cpg-m-promo">
+      {%- if section.settings.heading != blank -%}
+        <h3>{{ section.settings.heading | newline_to_br }}</h3>
+      {%- endif -%}
+      {%- if section.settings.btn_label != blank -%}
+        <a class="cpg-btn" href="{{ section.settings.btn_link }}">{{ section.settings.btn_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function init() {
+    const sectionId = '{{ section.id }}';
+    const track     = document.getElementById('cpg-track-' + sectionId);
+    const dotsWrap  = document.getElementById('cpg-dots-' + sectionId);
+
+    if (!track) return;
+
+    const CARD_SIZE        = 300; 
+    const GAP              = 20;  
+    const STEP             = CARD_SIZE + GAP;
+    const AUTO_DELAY       = 3500;
+
+    const allCards   = Array.from(track.querySelectorAll('.cpg-card'));
+    const totalReal  = {{ section.blocks.size }};
+    const dots       = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.cpg-dot')) : [];
+
+    let currentIndex = totalReal; 
+    let isAnimating  = false;
+    let autoTimer    = null;
+    let userPaused   = false;
+
+    const wrapper = track.closest('.cpg-slider-wrapper');
+
+    function getOffsetForIndex(index) {
+      const wrapperW = wrapper.offsetWidth;
+      return wrapperW / 2 - (index * STEP + CARD_SIZE / 2);
+    }
+
+    function renderAt(index, animate) {
+      const offset = getOffsetForIndex(index);
+
+      if (!animate) {
+        track.classList.add('no-transition');
+      } else {
+        track.classList.remove('no-transition');
+        track.classList.add('is-animating');
+      }
+
+      track.style.transform = 'translateX(' + offset + 'px)';
+
+      allCards.forEach(function (card, i) {
+        if (i === index) {
+          card.classList.add('is-center');
+        } else {
+          card.classList.remove('is-center');
+        }
+      });
+
+      const realIndex = ((index - totalReal) % totalReal + totalReal) % totalReal;
+      dots.forEach(function (dot, i) {
+        dot.classList.toggle('is-active', i === realIndex);
+      });
+
+      currentIndex = index;
+    }
+
+    track.addEventListener('transitionend', function () {
+      track.classList.remove('is-animating');
+      isAnimating = false;
+
+      if (currentIndex >= totalReal * 2) {
+        renderAt(currentIndex - totalReal, false);
+      }
+      if (currentIndex < totalReal) {
+        renderAt(currentIndex + totalReal, false);
+      }
+    });
+
+    function goTo(realIdx) {
+      if (isAnimating) return;
+      isAnimating = true;
+      const targetIndex = totalReal + realIdx;
+      renderAt(targetIndex, true);
+    }
+
+    function goNext() {
+      if (isAnimating) return;
+      isAnimating = true;
+      renderAt(currentIndex + 1, true);
+    }
+
+    function goPrev() {
+      if (isAnimating) return;
+      isAnimating = true;
+      renderAt(currentIndex - 1, true);
+    }
+
+    function startAuto() {
+      stopAuto();
+      autoTimer = setInterval(function () {
+        if (!userPaused) goNext();
+      }, AUTO_DELAY);
+    }
+
+    function stopAuto() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = null;
+    }
+
+    /* ─── IMPROVED DRAG & CLICK LOGIC ─── */
+    var drag = {
+      active: false,
+      startX: 0,
+      threshold: 15, // Better sensitivity
+      isDragging: false
+    };
+
+    wrapper.addEventListener('pointerdown', function (e) {
+      if (isAnimating) return;
+      drag.active = true;
+      drag.startX = e.clientX;
+      drag.isDragging = false;
+      userPaused  = true;
+      wrapper.setPointerCapture(e.pointerId);
+    });
+
+    wrapper.addEventListener('pointermove', function (e) {
+      if (!drag.active) return;
+      const delta = Math.abs(drag.startX - e.clientX);
+      if (delta > drag.threshold) {
+        drag.isDragging = true;
+      }
+    });
+
+    wrapper.addEventListener('pointerup', function (e) {
+      if (!drag.active) return;
+      drag.active = false;
+      const delta = drag.startX - e.clientX;
+
+      // Only slide if it was a real drag
+      if (drag.isDragging) {
+        delta > 0 ? goNext() : goPrev();
+      }
+
+      setTimeout(function () { userPaused = false; }, 6000);
+    });
+
+    wrapper.addEventListener('pointercancel', function () {
+      drag.active = false;
+    });
+
+    /* ─── CLICK TO CENTER LOGIC ─── */
+    allCards.forEach(function (card, i) {
+      card.addEventListener('click', function (e) {
+        // Prevent click if user was dragging
+        if (drag.isDragging) {
+          e.preventDefault();
+          return;
+        }
+        
+        // If clicked card isn't center, bring it to center
+        if (currentIndex !== i) {
+          if (isAnimating) return;
+          stopAuto();
+          isAnimating = true;
+          renderAt(i, true);
+          startAuto();
+        }
+      });
+    });
+
+    /* ─── DOT CLICKS ─── */
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        const idx = parseInt(dot.dataset.index, 10);
+        stopAuto();
+        goTo(idx);
+        startAuto();
+      });
+    });
+
+    wrapper.addEventListener('mouseenter', function () { userPaused = true; });
+    wrapper.addEventListener('mouseleave', function () { userPaused = false; });
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        renderAt(currentIndex, false);
+      }, 150);
+    });
+
+    renderAt(totalReal, false);
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        track.classList.remove('no-transition');
+        startAuto();
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  if (window.Shopify && window.Shopify.designMode) {
+    document.addEventListener('shopify:section:load', init);
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Interactive Promo Gallery",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add 4 images. Desktop: smooth infinite slider, center card reveals promo. Mobile: 2×2 grid with promo in the middle."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background",
+      "default": "#FDFBF5"
+    },
+    {
+      "type": "header",
+      "content": "Promo Card"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Suivez-nous sur\nInstagram"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button Label",
+      "default": "@broetco"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Promo Card Colors"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background",
+      "default": "#4C5844"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button Background",
+      "default": "#A2823C"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Button Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0, "max": 150, "step": 5, "unit": "px",
+      "label": "Top Padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0, "max": 150, "step": 5, "unit": "px",
+      "label": "Bottom Padding",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Mobile Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0, "max": 100, "step": 5, "unit": "px",
+      "label": "Top Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0, "max": 100, "step": 5, "unit": "px",
+      "label": "Bottom Padding",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Interactive Promo Gallery",
+      "blocks": [
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" },
+        { "type": "image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

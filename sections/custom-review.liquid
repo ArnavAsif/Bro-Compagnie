@@ -1,0 +1,499 @@
+{%- comment -%}
+  Section: Ticket Marquee Reviews
+  Description: A continuous dual-row marquee with authentic scalloped ticket-style review cards.
+{%- endcomment -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    background-color: {{ section.settings.section_bg_color }};
+    padding-top: {{ section.settings.padding_top_mobile }}px;
+    padding-bottom: {{ section.settings.padding_bottom_mobile }}px;
+    overflow: hidden;
+  }
+
+  @media screen and (min-width: 769px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top_desktop }}px;
+      padding-bottom: {{ section.settings.padding_bottom_desktop }}px;
+    }
+  }
+
+  .ticket-marquee-header {
+    text-align: center;
+    padding: 0 20px 120px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  @media (max-width: 764px){
+     .ticket-marquee-header {
+    padding: 0 20px 40px;
+  }
+  }
+
+  .ticket-marquee-header h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 0 0 15px 0;
+    line-height: 1.2;
+    color: var(--color-foreground, #333);
+  }
+
+  .ticket-marquee-header p {
+    font-size: 16px;
+    margin: 0;
+    color: var(--color-foreground, #555);
+  }
+
+  .ticket-marquee-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.row_gap }}px;
+  }
+
+  /* Marquee Track Container */
+  .marquee-track-container {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* Marquee Track */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee-track.scroll-left {
+    animation: marquee-left var(--speed) linear infinite;
+  }
+
+  .marquee-track.scroll-right {
+    animation: marquee-right var(--speed) linear infinite;
+  }
+
+  {% if section.settings.pause_on_hover %}
+  .marquee-track-container:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  {% endif %}
+
+  /* Marquee Content Group */
+  .marquee-content {
+    display: flex;
+    gap: {{ section.settings.item_gap }}px;
+    padding-right: {{ section.settings.item_gap }}px; /* Crucial for seamless loop */
+    align-items: stretch; /* Ensures items in a row match height */
+  }
+
+  /* Individual Review Block Wrapper */
+  .marquee-item-group {
+    display: flex;
+    gap: {{ section.settings.item_gap }}px;
+    align-items: stretch; /* Stretches the image wrapper to match the card height */
+  }
+
+  /* --- THE TICKET CARD WITH SCALLOPED EDGES --- */
+  .ticket-card {
+    --scallop-size: 12px; /* Size of the zigzag/bumps */
+    position: relative;
+    background-color: var(--card-bg);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 380px;
+    max-width: 85vw;
+    flex-shrink: 0;
+
+    /* Fallback for older browsers */
+    border-radius: 16px;
+
+    /* The exact CSS mask for authentic outward scalloped edges */
+    -webkit-mask-image:
+      linear-gradient(#000 0 0),
+      radial-gradient(farthest-side, #000 98%, transparent 100%);
+    -webkit-mask-size:
+      calc(100% - 2 * var(--scallop-size)) calc(100% - 2 * var(--scallop-size)),
+      calc(2 * var(--scallop-size)) calc(2 * var(--scallop-size));
+    -webkit-mask-position:
+      center,
+      0 0;
+    -webkit-mask-repeat:
+      no-repeat,
+      round;
+
+    mask-image:
+      linear-gradient(#000 0 0),
+      radial-gradient(farthest-side, #000 98%, transparent 100%);
+    mask-size:
+      calc(100% - 2 * var(--scallop-size)) calc(100% - 2 * var(--scallop-size)),
+      calc(2 * var(--scallop-size)) calc(2 * var(--scallop-size));
+    mask-position:
+      center,
+      0 0;
+    mask-repeat:
+      no-repeat,
+      round;
+  }
+
+  .ticket-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ticket-card .review-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-color);
+    margin: 0;
+  }
+
+  .ticket-card .review-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--name-color);
+    margin: 0;
+  }
+
+  .ticket-card .review-subtitle {
+    font-size: 13px;
+    opacity: 0.8;
+    color: var(--sub-color);
+    margin: -10px 0 0 0;
+  }
+
+  /* --- ADJACENT IMAGE --- */
+  .ticket-image-wrapper {
+    width: 260px;
+    flex-shrink: 0;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .ticket-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Animations */
+  @keyframes marquee-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes marquee-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ticket-card {
+      width: 320px;
+      padding: 30px;
+      --scallop-size: 10px;
+    }
+    .ticket-image-wrapper {
+      width: 200px;
+      border-radius: 16px;
+    }
+    .ticket-card .review-text {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<div class="ticket-marquee-section">
+  {%- if section.settings.heading != blank -%}
+    <div class="ticket-marquee-header">
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p>{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="ticket-marquee-wrapper">
+    <!-- ROW 1 (Evens) -->
+    <div class="marquee-track-container" style="--speed: {{ section.settings.speed_row_1 }}s;">
+      <div class="marquee-track scroll-left">
+        {%- capture row_1_content -%}
+          {%- for block in section.blocks -%}
+            {%- assign mod = forloop.index | modulo: 2 -%}
+            {%- if mod == 1 -%}
+              <div class="marquee-item-group" {{ block.shopify_attributes }}>
+                <div class="ticket-card" style="--card-bg: {{ block.settings.bg_color }}; --text-color: {{ block.settings.text_color }}; --name-color: {{ block.settings.name_color }}; --sub-color: {{ block.settings.subtitle_color }};">
+                  <div class="ticket-inner">
+                    <p class="review-text">{{ block.settings.review_text }}</p>
+                    <p class="review-name">{{ block.settings.reviewer_name }}</p>
+                    {%- if block.settings.reviewer_subtitle != blank -%}
+                      <p class="review-subtitle">{{ block.settings.reviewer_subtitle }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+                {%- if block.settings.image != blank -%}
+                  <div class="ticket-image-wrapper">
+                    {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+
+        <div class="marquee-content">{{ row_1_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_1_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_1_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_1_content }}</div>
+      </div>
+    </div>
+
+    <!-- ROW 2 (Odds) -->
+    <div class="marquee-track-container" style="--speed: {{ section.settings.speed_row_2 }}s;">
+      <div class="marquee-track scroll-right">
+        {%- capture row_2_content -%}
+          {%- for block in section.blocks -%}
+            {%- assign mod = forloop.index | modulo: 2 -%}
+            {%- if mod == 0 -%}
+              <div class="marquee-item-group" {{ block.shopify_attributes }}>
+                <div class="ticket-card" style="--card-bg: {{ block.settings.bg_color }}; --text-color: {{ block.settings.text_color }}; --name-color: {{ block.settings.name_color }}; --sub-color: {{ block.settings.subtitle_color }};">
+                  <div class="ticket-inner">
+                    <p class="review-text">{{ block.settings.review_text }}</p>
+                    <p class="review-name">{{ block.settings.reviewer_name }}</p>
+                    {%- if block.settings.reviewer_subtitle != blank -%}
+                      <p class="review-subtitle">{{ block.settings.reviewer_subtitle }}</p>
+                    {%- endif -%}
+                  </div>
+                </div>
+                {%- if block.settings.image != blank -%}
+                  <div class="ticket-image-wrapper">
+                    {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+
+        <div class="marquee-content">{{ row_2_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_2_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_2_content }}</div>
+        <div class="marquee-content" aria-hidden="true">{{ row_2_content }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Ticket Marquee Reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ce que les clients ont à dire..."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section Background Color",
+      "default": "#FFFDF1"
+    },
+    {
+      "type": "header",
+      "content": "Marquee Settings"
+    },
+    {
+      "type": "range",
+      "id": "speed_row_1",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "s",
+      "label": "Row 1 Speed",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "speed_row_2",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "s",
+      "label": "Row 2 Speed",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between items",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between rows",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "min": 0,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Padding (Desktop)",
+      "default": 155
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "min": 0,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Padding (Desktop)",
+      "default": 220
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Top Padding (Mobile)",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom Padding (Mobile)",
+      "default": 50
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review Ticket",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review Text",
+          "default": "« On aime beaucoup ce service. Fiable, disponible et très agréable ! »"
+        },
+        {
+          "type": "text",
+          "id": "reviewer_name",
+          "label": "Reviewer Name",
+          "default": "Marie-Claude"
+        },
+        {
+          "type": "text",
+          "id": "reviewer_subtitle",
+          "label": "Reviewer Subtitle (Optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (Appears next to ticket)"
+        },
+        {
+          "type": "header",
+          "content": "Card Colors"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Background Color",
+          "default": "#4C6B52"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Review Text Color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "color",
+          "id": "name_color",
+          "label": "Name Color",
+          "default": "#EFEFEF"
+        },
+        {
+          "type": "color",
+          "id": "subtitle_color",
+          "label": "Subtitle Color",
+          "default": "#D1D1D1"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ticket Marquee Reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "bg_color": "#4C6B52"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "bg_color": "#E97A48"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "bg_color": "#B59C45"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "bg_color": "#4B361B"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

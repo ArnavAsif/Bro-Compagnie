@@ -1,0 +1,313 @@
+{% comment %} meet-author.liquid {% endcomment %}
+
+{% style %}
+  :root {
+    --meet-bg: {{ section.settings.bg_color }};
+    --meet-text: {{ section.settings.text_color }};
+    --meet-accent: {{ section.settings.accent_color }};
+  }
+
+  .meet-author-section {
+    background-color: var(--meet-bg);
+    padding: 100px 20px;
+    overflow: hidden;
+  }
+
+  .meet-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 80px;
+  }
+
+  /* =====================================
+     SCROLL REVEAL ANIMATIONS
+  ===================================== */
+  .reveal-element {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+    transition: opacity 1s cubic-bezier(0.19, 1, 0.22, 1), 
+                transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+    will-change: transform, opacity;
+  }
+
+  .reveal-element.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /* =====================================
+     BLOB / SHAPE CONTINUOUS ANIMATION
+  ===================================== */
+  @keyframes blobMorph {
+    0% { border-radius: 40% 60% 70% 30% / 40% 40% 60% 50%; }
+    34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; }
+    67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
+    100% { border-radius: 40% 60% 70% 30% / 40% 40% 60% 50%; }
+  }
+
+  .meet-image-col {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    max-width: 580px;
+    width: 100%;
+  }
+
+  .blob-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* The Orange Outline (Moving independently) */
+  .blob-outline {
+    position: absolute;
+    top: -15px;
+    left: -20px;
+    right: 15px;
+    bottom: -10px;
+    border: 4px solid var(--meet-accent);
+    animation: blobMorph 12s ease-in-out infinite alternate;
+    z-index: 1;
+    will-change: border-radius;
+  }
+
+  /* The Actual Image Shape (Moving slightly faster) */
+  .blob-image-mask {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    animation: blobMorph 9s ease-in-out infinite alternate-reverse;
+    z-index: 2;
+    transform: translateZ(0); /* Anti-aliasing fix */
+    will-change: border-radius;
+  }
+
+  .blob-image-mask img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transform: scale(1.05); /* Slight zoom to avoid edge gaps during morph */
+  }
+
+  /* =====================================
+     TEXT COLUMN
+  ===================================== */
+  .meet-text-col {
+    flex: 1;
+    max-width: 500px;
+    color: var(--meet-text);
+  }
+
+  .meet-heading {
+    font-size: {{ section.settings.heading_size_desktop }}px;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 90px;
+    color: var(--meet-text);
+    letter-spacing: 0%;
+  }
+
+  .meet-description {
+    font-family: 'Formiga-Medium';
+    font-size: 20px;
+    line-height: 100%;
+    font-weight: 400;
+    opacity: 0.9;
+    letter-spacing: 0%;
+  }
+
+  /* =====================================
+     RESPONSIVE & MOBILE REORDERING
+  ===================================== */
+  @media (max-width: 991px) {
+    .meet-container {
+      gap: 50px;
+    }
+    .meet-heading {
+      font-size: calc({{ section.settings.heading_size_desktop }}px * 0.8);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .meet-author-section {
+      padding: 70px 20px;
+    }
+
+    .meet-container {
+      flex-direction: column;
+      gap: 30px;
+      text-align: center;
+    }
+
+    /* THE TRICK: Makes the text container disappear, 
+       turning H2 and P into direct flex items of .meet-container */
+    .meet-text-col {
+      display: contents; 
+    }
+
+    /* Mobile Order Assignment */
+    .meet-heading {
+      order: 1;
+      font-size: {{ section.settings.heading_size_mobile }}px;
+      margin-bottom: 0;
+    }
+
+    .meet-image-col {
+      order: 2;
+      max-width: 320px;
+      margin: 20px auto;
+    }
+
+    .meet-description {
+      order: 3;
+      font-size: 16px;
+      text-align: center;
+      padding-inline: 10px;
+    }
+
+    /* Adjust blob outline for mobile spacing */
+    .blob-outline {
+      top: -10px; left: -12px; right: 10px; bottom: -8px;
+    }
+  }
+{% endstyle %}
+
+<section class="meet-author-section">
+  <div class="meet-container">
+    
+    <!-- IMAGE COLUMN -->
+    <div class="meet-image-col reveal-element" style="transition-delay: 0.1s;">
+      <div class="blob-wrapper">
+        <div class="blob-outline"></div>
+        <div class="blob-image-mask">
+          {% if section.settings.image != blank %}
+            <img 
+              src="{{ section.settings.image | image_url: width: 800 }}" 
+              alt="{{ section.settings.heading | escape }}" 
+              loading="lazy"
+            >
+          {% else %}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- TEXT COLUMN -->
+    <div class="meet-text-col">
+      <h2 class="meet-heading reveal-element" style="transition-delay: 0.2s;">
+        {{ section.settings.heading }}
+      </h2>
+      <div class="meet-description reveal-element" style="transition-delay: 0.3s;">
+        {{ section.settings.description | newline_to_br }}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const reveals = document.querySelectorAll('.reveal-element');
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          // Optional: Stop observing once animated
+          observer.unobserve(entry.target); 
+        }
+      });
+    }, {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.15 // Triggers when 15% of the element is visible
+    });
+
+    reveals.forEach(el => observer.observe(el));
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Meet Author (Blob)",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Author Image"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Rencontrez Marjorie"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus sed et aut aborro miligen delessi nctisquos mint utempor eperum sit, ventio eicilique nonet alignatur apienis aute nam dolo totam raereprerunt offic to od mod quias moleste mporion serchitibea quo int."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Size (Desktop)",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size (Mobile)",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#FFFDF1"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#4F5A39"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Blob Outline Color",
+      "default": "#EF7A4D"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Meet Author (Blob)"
+    }
+  ]
+}
+{% endschema %}

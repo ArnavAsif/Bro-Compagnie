@@ -1,0 +1,515 @@
+{% comment %} canine-health.liquid {% endcomment %}
+
+{%- liquid
+  assign bg = section.settings.section_bg
+  assign page_bg = section.settings.wave_color
+  assign text_color = section.settings.text_color
+  assign btn_bg = section.settings.btn_bg
+  assign btn_text = section.settings.btn_text_color
+-%}
+
+<style>
+    .canine-{{ section.id }} {
+      background-color: {{ bg }};
+      position: relative;
+    }
+
+    .canine-inner-{{ section.id }} {
+      max-width: {{ section.settings.content_width }}px;
+      margin: 0 auto;
+      padding: {{ section.settings.padding_top }}px 24px {{ section.settings.padding_bottom }}px;
+    }
+
+    .canine-layout-{{ section.id }} {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .canine-heading-{{ section.id }} {
+      color: {{ text_color }};
+      font-size: {{ section.settings.heading_size_mobile }}px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 0 0 20px;
+      max-width: 715px;
+    }
+
+    .canine-body-{{ section.id }} {
+      color: {{ text_color }};
+      font-size: {{ section.settings.body_size_mobile }}px;
+      line-height: 1.4;
+      margin: 0 0 28px;
+      opacity: 0.88;
+      letter-spacing: 0%;
+      max-width: 715px;
+    }
+
+    .canine-body-{{ section.id }} p {
+       margin: 0 0 16px;
+      font-family: 'Formiga-Regular';
+      font-weight: 400;
+    }
+    .canine-body-{{ section.id }} p:last-child { margin-bottom: 0; }
+
+    .canine-btn-{{ section.id }} {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: transparent;
+      border: 1px solid #fffdf1;
+      color: {{ btn_text }};
+      font-size: {{ section.settings.btn_size }}px;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      cursor: pointer;
+    }
+
+    .canine-btn-{{ section.id }}:hover {
+      opacity: 0.88;
+      transform: translateY(-2px);
+    }
+
+    /* ── Image wrap shared ── */
+    .canine-image-wrap-{{ section.id }} {
+      position: relative;
+      width: 100%;
+      border-radius: {{ section.settings.image_radius }}px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+
+    .canine-image-wrap-{{ section.id }} img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .canine-badge-{{ section.id }} {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 56px;
+      height: 56px;
+      z-index: 2;
+    }
+
+    .canine-badge-{{ section.id }} img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* ── Mobile image block ── */
+    .canine-image-mobile-{{ section.id }} {
+      display: block;
+      margin: 0 0 24px;
+    }
+
+    /* ── Desktop image col ── */
+    .canine-image-desktop-{{ section.id }} {
+      display: none;
+    }
+
+    /* ── Reveal ── */
+    .canine-reveal-{{ section.id }} {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .canine-reveal-{{ section.id }}.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Desktop ── */
+    @media (min-width: 768px) {
+      .canine-layout-{{ section.id }} {
+        flex-direction: row;
+        align-items: center;
+        gap: {{ section.settings.layout_gap }}px;
+      }
+
+      .canine-heading-{{ section.id }} {
+        font-size: {{ section.settings.heading_size_desktop }}px;
+        margin: 0 0 50px;
+      }
+
+      .canine-body-{{ section.id }} {
+        font-size: {{ section.settings.body_size_desktop }}px;
+        margin: 0 0 60px;
+      }
+
+      .canine-badge-{{ section.id }} {
+        width: 72px;
+        height: 72px;
+      }
+
+      /* Hide mobile image, show desktop image col */
+      .canine-image-mobile-{{ section.id }} {
+        display: none;
+      }
+
+      .canine-image-desktop-{{ section.id }} {
+        display: block;
+        flex-shrink: 0;
+        width: {{ section.settings.image_width_desktop }}px;
+      }
+
+      .canine-image-desktop-{{ section.id }} .canine-image-wrap-{{ section.id }} {
+        aspect-ratio: 3 / 4;
+      }
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .canine-reveal-{{ section.id }} {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 764px) {
+      .top-svg, .bottom-svg {
+        height: 20px !important;
+      }
+    }
+</style>
+
+{%- comment -%} TOP WAVE {%- endcomment -%}
+<div style="display:block;line-height:0;overflow:hidden;background-color:{{ page_bg }};" aria-hidden="true">
+  <svg
+    viewBox="0 0 1440 80"
+    xmlns="http://www.w3.org/2000/svg"
+    preserveAspectRatio="none"
+    class="top-svg"
+    style="display:block;width:100%;height:60px;"
+  >
+    <path d="M0,0 C30,0 30,60 60,60 C90,60 90,0 120,0 C150,0 150,60 180,60 C210,60 210,0 240,0 C270,0 270,60 300,60 C330,60 330,0 360,0 C390,0 390,60 420,60 C450,60 450,0 480,0 C510,0 510,60 540,60 C570,60 570,0 600,0 C630,0 630,60 660,60 C690,60 690,0 720,0 C750,0 750,60 780,60 C810,60 810,0 840,0 C870,0 870,60 900,60 C930,60 930,0 960,0 C990,0 990,60 1020,60 C1050,60 1050,0 1080,0 C1110,0 1110,60 1140,60 C1170,60 1170,0 1200,0 C1230,0 1230,60 1260,60 C1290,60 1290,0 1320,0 C1350,0 1350,60 1380,60 C1410,60 1410,0 1440,0 L1440,80 L0,80 Z" fill="{{ bg }}" />
+  </svg>
+</div>
+
+<div class="canine-{{ section.id }}">
+  <div class="canine-inner-{{ section.id }}">
+    <div class="canine-layout-{{ section.id }}">
+      {%- comment -%} LEFT TEXT COLUMN {%- endcomment -%}
+      <div
+        class="canine-text-{{ section.id }} canine-reveal-{{ section.id }}"
+        data-reveal-delay="0"
+        style="flex:1;min-width:0;"
+      >
+        {%- if section.settings.heading != blank -%}
+          <h2 class="canine-heading-{{ section.id }}">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- comment -%} IMAGE — mobile only, after heading {%- endcomment -%}
+        {%- if section.settings.image != blank -%}
+          <div class="canine-image-mobile-{{ section.id }}">
+            <div class="canine-image-wrap-{{ section.id }}">
+              {{
+                section.settings.image
+                | image_url: width: 900
+                | image_tag: loading: 'lazy', alt: section.settings.image.alt, widths: '400, 600, 800, 900'
+              }}
+              {%- if section.settings.badge != blank -%}
+                <div class="canine-badge-{{ section.id }}">
+                  {{ section.settings.badge | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+                </div>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.body_text != blank -%}
+          <div class="canine-body-{{ section.id }}">{{ section.settings.body_text }}</div>
+        {%- endif -%}
+
+        {%- if section.settings.btn_label != blank -%}
+          <a href="{{ section.settings.btn_link | default: '#' }}" class="canine-btn-{{ section.id }}">
+            {{ section.settings.btn_label }}
+            <span aria-hidden="true">↗</span>
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} RIGHT IMAGE COLUMN — desktop only {%- endcomment -%}
+      {%- if section.settings.image != blank -%}
+        <div class="canine-image-desktop-{{ section.id }} canine-reveal-{{ section.id }}" data-reveal-delay="150">
+          <div class="canine-image-wrap-{{ section.id }}">
+            {{
+              section.settings.image
+              | image_url: width: 900
+              | image_tag: loading: 'lazy', alt: section.settings.image.alt, widths: '400, 600, 800, 900'
+            }}
+            {%- if section.settings.badge != blank -%}
+              <div class="canine-badge-{{ section.id }}">
+                {{ section.settings.badge | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- comment -%} BOTTOM WAVE {%- endcomment -%}
+<div style="display:block;line-height:0;overflow:hidden;background-color:{{ page_bg }};" aria-hidden="true">
+  <svg
+    viewBox="0 0 1440 80"
+    xmlns="http://www.w3.org/2000/svg"
+    preserveAspectRatio="none"
+    class="bottom-svg"
+    style="display:block;width:100%;height:60px;"
+  >
+    <path d="M0,80 C30,80 30,20 60,20 C90,20 90,80 120,80 C150,80 150,20 180,20 C210,20 210,80 240,80 C270,80 270,20 300,20 C330,20 330,80 360,80 C390,80 390,20 420,20 C450,20 450,80 480,80 C510,80 510,20 540,20 C570,20 570,80 600,80 C630,80 630,20 660,20 C690,20 690,80 720,80 C750,80 750,20 780,20 C810,20 810,80 840,80 C870,80 870,20 900,20 C930,20 930,80 960,80 C990,80 990,20 1020,20 C1050,20 1050,80 1080,80 C1110,80 1110,20 1140,20 C1170,20 1170,80 1200,80 C1230,80 1230,20 1260,20 C1290,20 1290,80 1320,80 C1350,80 1350,20 1380,20 C1410,20 1410,80 1440,80 L1440,0 L0,0 Z" fill="{{ bg }}" />
+  </svg>
+</div>
+
+<script>
+  (function () {
+    'use strict';
+    var sid = {{ section.id | json }};
+
+    function init() {
+      var items = document.querySelectorAll('.canine-reveal-' + sid);
+      if (!items.length) return;
+
+      function show(el, delay) {
+        setTimeout(function () { el.classList.add('is-visible'); }, delay || 0);
+      }
+
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              show(entry.target, parseInt(entry.target.dataset.revealDelay || '0', 10));
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        items.forEach(function (el) { io.observe(el); });
+        setTimeout(function () {
+          items.forEach(function (el) { el.classList.add('is-visible'); });
+        }, 900);
+      } else {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    document.addEventListener('shopify:section:load', init);
+    document.addEventListener('shopify:section:select', init);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Canine Health",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "La santé canine à la portée de tous"
+    },
+    {
+      "type": "richtext",
+      "id": "body_text",
+      "label": "Body Text",
+      "default": "<p>Sequi solor relcil magnatem. Ut etur? Qulatur? Evendun temqui omnimpo reperae poriore hentibus sed et aut aborro miligen delessi nctisquos mint utempor eperum sit.</p><p>Nis as volupta ne nsciet laceatur, endis aut ipsuntibus, omnimpores consed quiatur molorrum lilit lignima lorem.</p>"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button Label",
+      "default": "En apprendre d'avantage"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Main Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "badge",
+      "label": "Badge / Icon (top-right of image)"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Image Corner Radius",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "image_width_desktop",
+      "min": 200,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "label": "Image Width — Desktop",
+      "default": 360
+    },
+    {
+      "type": "header",
+      "content": "Text Sizes"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size — Desktop",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Size — Mobile",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "body_size_desktop",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Body Text Size — Desktop",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "body_size_mobile",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Body Text Size — Mobile",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "btn_size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "label": "Button Text Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background",
+      "default": "#465036"
+    },
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wave Color (matches page background)",
+      "default": "#FFFDF1"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    },
+
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Button Text Color",
+      "default": "#FFFDF1"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "layout_gap",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Gap — Text & Image",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 400,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "label": "Content Max Width",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 200
+    }
+  ],
+  "presets": [
+    {
+      "name": "Canine Health"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,361 @@
+{%- comment -%}
+  Section: Custom Footer
+  Description: A fully responsive custom footer matching specific layout requirements.
+{%- endcomment -%}
+
+<style>
+  #shopify-section-{{ section.id }} .site-footer {
+    background-color: {{ section.settings.bg_color }};
+    color: {{ section.settings.text_color }};
+    padding: 60px 40px 30px;
+    font-family: var(--font-body-family), sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  #shopify-section-{{ section.id }} .site-footer a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+  }
+
+  #shopify-section-{{ section.id }} .site-footer a:hover {
+    opacity: 0.7;
+  }
+
+  #shopify-section-{{ section.id }} .f-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #shopify-section-{{ section.id }} .f-list li {
+    margin-bottom: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .f-heading {
+    margin: 0 0 20px 0;
+    font-size: 15px;
+  }
+
+  /* Logo */
+  .f-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .f-logo h2 {
+    margin: 0;
+    color: inherit;
+  }
+
+  /* Contact Links */
+  .f-contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .f-contact-list svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* Social Icons */
+  .f-social-icons {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+  .f-social-icons a {
+    display: flex;
+  }
+  .f-social-icons svg {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  /* Legal Links (Bottom) */
+  .f-legal-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .f-legal-list a {
+    font-size: 12px;
+  }
+  /* Diamond separator */
+  .f-legal-list li:not(:last-child)::after {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    background-color: currentColor;
+    margin-left: 12px;
+    transform: rotate(45deg);
+    opacity: 0.8;
+  }
+
+  /* --- DESKTOP GRID LAYOUT --- */
+  @media screen and (min-width: 769px) {
+    .footer-layout-grid {
+      display: grid;
+      grid-template-columns: 2.5fr 1fr 1.5fr 1fr;
+      grid-template-rows: auto auto;
+      column-gap: 30px;
+      row-gap: 60px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .f-logo { grid-column: 1 / 2; grid-row: 1 / 2; padding-right: 40px; }
+    .f-menu { grid-column: 2 / 3; grid-row: 1 / 2; }
+    .f-contact { grid-column: 3 / 4; grid-row: 1 / 2; }
+    .f-social { grid-column: 4 / 5; grid-row: 1 / 2; }
+    
+    .f-legal { 
+      grid-column: 1 / 5; 
+      grid-row: 2 / 3; 
+      display: flex; 
+      justify-content: flex-end; 
+    }
+  }
+
+  /* --- MOBILE GRID LAYOUT --- */
+  @media screen and (max-width: 768px) {
+    #shopify-section-{{ section.id }} .site-footer {
+      padding: 40px 25px 25px;
+    }
+    
+    .footer-layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 15px;
+      row-gap: 40px;
+    }
+    
+    .f-logo { grid-column: 1 / 3; }
+    .f-logo img { max-width: 200px !important; }
+    
+    .f-menu { grid-column: 1 / 2; }
+    .f-contact { grid-column: 2 / 3; }
+    
+    /* On mobile, Social sits bottom left, Legal sits bottom right on same line */
+    .f-social { 
+      grid-column: 1 / 2; 
+      align-self: flex-end; 
+    }
+    .f-legal { 
+      grid-column: 2 / 3; 
+      align-self: flex-end; 
+      justify-self: flex-end;
+    }
+
+    .f-legal-list {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      text-align: right;
+    }
+    .f-legal-list li {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<footer class="site-footer">
+  <div class="footer-layout-grid">
+    
+    <!-- 1. Logo -->
+    <div class="f-logo">
+      {%- if section.settings.logo != blank -%}
+        <img 
+          src="{{ section.settings.logo | image_url: width: 1000 }}" 
+          alt="{{ shop.name }}" 
+          style="max-width: {{ section.settings.logo_width }}px;"
+          loading="lazy">
+      {%- else -%}
+        <h2>{{ shop.name }}</h2>
+      {%- endif -%}
+    </div>
+
+    <!-- 2. Menu Links (From Shopify Menu) -->
+    <div class="f-menu">
+      {%- if section.settings.menu_heading != blank -%}
+        <p class="f-heading">{{ section.settings.menu_heading }}</p>
+      {%- endif -%}
+      {%- if section.settings.main_menu != blank -%}
+        <ul class="f-list">
+          {%- for link in section.settings.main_menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <!-- 3. Contact Info -->
+    <div class="f-contact">
+      {%- if section.settings.contact_heading != blank -%}
+        <p class="f-heading">{{ section.settings.contact_heading }}</p>
+      {%- endif -%}
+      <ul class="f-list f-contact-list">
+        {%- if section.settings.email != blank -%}
+          <li>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6ZM20 6L12 11L4 6H20ZM20 18H4V8L12 13L20 8V18Z"/></svg>
+            <a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>
+          </li>
+        {%- endif -%}
+        {%- if section.settings.phone != blank -%}
+          <li>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.01 15.38C18.78 15.38 17.59 15.18 16.5 14.82C16.15 14.7 15.77 14.79 15.5 15.06L13.1 17.46C10.33 16.05 8.05 13.77 6.64 11L9.04 8.6C9.31 8.33 9.4 7.95 9.28 7.6C8.92 6.51 8.72 5.32 8.72 4.09C8.72 3.54 8.27 3.09 7.72 3.09H4.09C3.54 3.09 3 3.63 3 4.29C3 13.63 10.47 21.1 19.81 21.1C20.47 21.1 21.01 20.56 21.01 20.01V16.38C21.01 15.83 20.56 15.38 20.01 15.38Z"/></svg>
+            <a href="tel:{{ section.settings.phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}">{{ section.settings.phone }}</a>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+
+    <!-- 4. Social Links -->
+    <div class="f-social">
+      {%- if section.settings.social_heading != blank -%}
+        <p class="f-heading">{{ section.settings.social_heading }}</p>
+      {%- endif -%}
+      <div class="f-social-icons">
+        {%- if section.settings.instagram != blank -%}
+          <a href="{{ section.settings.instagram }}" target="_blank" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.8 2H16.2C19.4 2 22 4.6 22 7.8V16.2C22 19.4 19.4 22 16.2 22H7.8C4.6 22 2 19.4 2 16.2V7.8C2 4.6 4.6 2 7.8 2ZM7.6 4C5.6 4 4 5.6 4 7.6V16.4C4 18.4 5.6 20 7.6 20H16.4C18.4 20 20 18.4 20 16.4V7.6C20 5.6 18.4 4 16.4 4H7.6ZM12 7.25C14.6234 7.25 16.75 9.37665 16.75 12C16.75 14.6234 14.6234 16.75 12 16.75C9.37665 16.75 7.25 14.6234 7.25 12C7.25 9.37665 9.37665 7.25 12 7.25ZM12 9.25C10.4812 9.25 9.25 10.4812 9.25 12C9.25 13.5188 10.4812 14.75 12 14.75C13.5188 14.75 14.75 13.5188 14.75 12C14.75 10.4812 13.5188 9.25 12 9.25ZM17.25 5.5C17.9404 5.5 18.5 6.05964 18.5 6.75C18.5 7.44036 17.9404 8 17.25 8C16.5596 8 16 7.44036 16 6.75C16 6.05964 16.5596 5.5 17.25 5.5Z"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.facebook != blank -%}
+          <a href="{{ section.settings.facebook }}" target="_blank" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12C2 16.991 5.657 21.128 10.438 21.885V14.89H7.898V12H10.438V9.797C10.438 7.288 11.933 5.907 14.215 5.907C15.309 5.907 16.453 6.103 16.453 6.103V8.562H15.192C13.95 8.562 13.562 9.333 13.562 10.124V12H16.336L15.892 14.89H13.563V21.885C18.343 21.128 22 16.991 22 12C22 6.477 17.523 2 12 2Z"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <!-- 5. Bottom Legal Links (From Shopify Menu) -->
+    <div class="f-legal">
+      {%- if section.settings.legal_menu != blank -%}
+        <ul class="f-legal-list">
+          {%- for link in section.settings.legal_menu.links -%}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Custom Footer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#4c5844"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Column 1: Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo Image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 100,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo Max Width",
+      "default": 250
+    },
+    {
+      "type": "header",
+      "content": "Column 2: Menu"
+    },
+    {
+      "type": "text",
+      "id": "menu_heading",
+      "label": "Menu Heading",
+      "default": "Menu"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Select Shopify Menu"
+    },
+    {
+      "type": "header",
+      "content": "Column 3: Contact"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact Heading",
+      "default": "Nous contacter"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "Email Address",
+      "default": "broetco@hotmail.com"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone Number",
+      "default": "(581) 934-0205"
+    },
+    {
+      "type": "header",
+      "content": "Column 4: Social"
+    },
+    {
+      "type": "text",
+      "id": "social_heading",
+      "label": "Social Heading",
+      "default": "Nous suivre"
+    },
+    {
+      "type": "url",
+      "id": "instagram",
+      "label": "Instagram Link"
+    },
+    {
+      "type": "url",
+      "id": "facebook",
+      "label": "Facebook Link"
+    },
+    {
+      "type": "header",
+      "content": "Bottom Legal Links"
+    },
+    {
+      "type": "link_list",
+      "id": "legal_menu",
+      "label": "Select Legal Menu (Privacy, Cookies, etc)"
+    }
+  ],
+  "presets": [{ "name": "Custom Footer" }]
+}
+{% endschema %}

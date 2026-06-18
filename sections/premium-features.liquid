@@ -1,0 +1,527 @@
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --bg-color: {{ section.settings.bg_color }};
+    --card-bg-color: {{ section.settings.card_bg_color }};
+    --title-color: {{ section.settings.title_color }};
+    --desc-color: {{ section.settings.desc_color }};
+    --icon-color: {{ section.settings.icon_color }};
+    
+    --grid-gap: {{ section.settings.grid_gap }}px;
+    --card-padding-tb: {{ section.settings.card_padding_tb }}px;
+    --card-padding-lr: {{ section.settings.card_padding_lr }}px;
+    
+    --title-font-weight: {{ section.settings.title_font_weight }};
+    --title-line-height: {{ section.settings.title_line_height }};
+    --title-letter-spacing: {{ section.settings.title_letter_spacing }}px;
+    
+    --desc-font-weight: {{ section.settings.desc_font_weight }};
+    --desc-line-height: {{ section.settings.desc_line_height }};
+    --desc-letter-spacing: {{ section.settings.desc_letter_spacing }}px;
+
+    background-color: var(--bg-color);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    overflow: hidden;
+  }
+
+  /* Section Width Logic */
+  .cfg-wrapper-{{ section.id }} {
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .cfg-width-default { max-width: var(--page-width, 1200px); }
+  .cfg-width-1440 { max-width: 1440px; }
+  .cfg-width-1570 { max-width: 1570px; }
+  .cfg-width-full { max-width: 100%; padding: 0; }
+
+  /* Grid Layout */
+  .cfg-grid-{{ section.id }} {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--grid-gap);
+  }
+
+  @media screen and (min-width: 768px) {
+    .cfg-grid-{{ section.id }} {
+      grid-template-columns: repeat({{ section.blocks.size | at_most: 3 }}, 1fr);
+    }
+  }
+
+  /* Card Styling (Mobile First) */
+  .cfg-card {
+    background-color: var(--card-bg-color);
+    border-radius: 24px;
+    padding: var(--card-padding-tb) var(--card-padding-lr);
+    display: flex;
+    flex-direction: row; 
+    align-items: flex-start;
+    text-align: left;
+    gap: 20px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  }
+
+  /* Premium Hover Effect */
+  .cfg-card:hover {
+    box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    transform: translateY(-5px) !important;
+  }
+
+  .cfg-card.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Desktop Square Cards */
+  @media screen and (min-width: 768px) {
+    .cfg-card {
+      flex-direction: column; 
+      aspect-ratio: 4 / 3.5; /* Forces the perfect square layout */
+      justify-content: center;
+      gap: 24px;
+      
+      {% if section.settings.content_alignment == 'center' %}
+        align-items: center;
+        text-align: center;
+      {% elsif section.settings.content_alignment == 'flex-end' %}
+        align-items: flex-end;
+        text-align: right;
+      {% else %}
+        align-items: flex-start;
+        text-align: left;
+      {% endif %}
+    }
+  }
+
+  /* Icon Styling */
+  .cfg-icon-wrapper {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .cfg-img-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cfg-icon-svg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .cfg-icon-svg svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Forces SVG to take the selected Icon Color from Schema */
+  .cfg-icon-svg svg path,
+  .cfg-icon-svg svg rect,
+  .cfg-icon-svg svg circle {
+    fill: var(--icon-color) !important;
+  }
+
+  /* Typography */
+  .cfg-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cfg-title {
+    color: var(--title-color);
+    font-weight: var(--title-font-weight);
+    line-height: var(--title-line-height);
+    letter-spacing: var(--title-letter-spacing);
+    margin: 0;
+  }
+
+  .cfg-desc, .cfg-desc p {
+    color: var(--desc-color);
+    font-weight: var(--desc-font-weight);
+    line-height: var(--desc-line-height);
+    letter-spacing: var(--desc-letter-spacing);
+    margin: 0;
+  }
+
+  /* Responsive Font Sizes */
+  @media screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} .cfg-title {
+      font-size: {{ section.settings.title_size_mobile }}px;
+    }
+    #shopify-section-{{ section.id }} .cfg-desc, 
+    #shopify-section-{{ section.id }} .cfg-desc p {
+      font-size: {{ section.settings.desc_size_mobile }}px;
+    }
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top | divided_by: 1.5 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | divided_by: 1.5 }}px;
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    #shopify-section-{{ section.id }} .cfg-title {
+      font-size: {{ section.settings.title_size_desktop }}px;
+    }
+    #shopify-section-{{ section.id }} .cfg-desc, 
+    #shopify-section-{{ section.id }} .cfg-desc p {
+      font-size: {{ section.settings.desc_size_desktop }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="cfg-wrapper-{{ section.id }} cfg-width-{{ section.settings.section_width }}">
+  <div class="cfg-grid-{{ section.id }}">
+    
+    {%- for block in section.blocks -%}
+      <div class="cfg-card" style="transition-delay: {{ forloop.index0 | times: 150 }}ms;" {{ block.shopify_attributes }}>
+        
+        <div class="cfg-icon-wrapper" style="width: {{ block.settings.icon_width }}px; height: {{ block.settings.icon_height }}px;">
+          {%- if block.settings.custom_svg != blank -%}
+            <!-- Renders Custom SVG -->
+            <div class="cfg-icon-svg">
+              {{ block.settings.custom_svg }}
+            </div>
+          {%- elsif block.settings.icon_image != blank -%}
+            <!-- Renders Standard Image -->
+            <img src="{{ block.settings.icon_image | image_url: width: 300 }}" 
+                 alt="{{ block.settings.title | escape }}" 
+                 class="cfg-img-icon"
+                 loading="lazy">
+          {%- endif -%}
+        </div>
+
+        <div class="cfg-text-content">
+          {%- if block.settings.title != blank -%}
+            <h3 class="cfg-title">{{ block.settings.title }}</h3>
+          {%- endif -%}
+          
+          {%- if block.settings.description != blank -%}
+            <div class="cfg-desc">{{ block.settings.description }}</div>
+          {%- endif -%}
+        </div>
+
+      </div>
+    {%- endfor -%}
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('#shopify-section-{{ section.id }} .cfg-card');
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: "0px 0px -50px 0px"
+    });
+
+    cards.forEach(card => {
+      observer.observe(card);
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom Premium Features",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section Width",
+      "options": [
+        { "value": "default", "label": "Theme Default" },
+        { "value": "1440", "label": "1440px" },
+        { "value": "1570", "label": "1570px" },
+        { "value": "full", "label": "Full Width" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Desktop Content Alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center",
+      "info": "Mobile automatically aligns left for optimal readability."
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Grid Gap",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "card_padding_tb",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Item Top/Bottom Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "card_padding_lr",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Item Left/Right Padding",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Color Settings"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section Background Color",
+      "default": "#495540"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card Background Color",
+      "default": "#FCFBF2"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon Color (Applies to SVGs)",
+      "default": "#937736"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#6D5A2B"
+    },
+    {
+      "type": "color",
+      "id": "desc_color",
+      "label": "Description Color",
+      "default": "#6D5A2B"
+    },
+    {
+      "type": "header",
+      "content": "Typography Settings",
+      "info": "Fonts automatically inherit from your theme's default settings."
+    },
+    {
+      "type": "range",
+      "id": "title_size_desktop",
+      "min": 12,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Title Font Size (Desktop)",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "min": 12,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Title Font Size (Mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_font_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Title Font Weight",
+      "default": 800
+    },
+    {
+      "type": "text",
+      "id": "title_line_height",
+      "label": "Title Line Height",
+      "default": "1.2"
+    },
+    {
+      "type": "range",
+      "id": "title_letter_spacing",
+      "min": -5,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Title Letter Spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "desc_size_desktop",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Font Size (Desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "desc_size_mobile",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Font Size (Mobile)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "desc_font_weight",
+      "min": 100,
+      "max": 900,
+      "step": 100,
+      "label": "Description Font Weight",
+      "default": 400
+    },
+    {
+      "type": "text",
+      "id": "desc_line_height",
+      "label": "Description Line Height",
+      "default": "1.4"
+    },
+    {
+      "type": "range",
+      "id": "desc_letter_spacing",
+      "min": -5,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Letter Spacing",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 60
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Item",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Icon Settings"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Upload Icon Image (PNG/JPG)",
+          "info": "Upload an image with standard colors. If you want the colors to match your schema dynamically, paste SVG code below."
+        },
+        {
+          "type": "textarea",
+          "id": "custom_svg",
+          "label": "Or Paste Custom SVG Code (Recommended)",
+          "info": "Overrides image. SVGs will automatically turn the 'Icon Color' chosen in Section settings."
+        },
+        {
+          "type": "range",
+          "id": "icon_width",
+          "min": 20,
+          "max": 150,
+          "step": 5,
+          "unit": "px",
+          "label": "Icon Width",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "icon_height",
+          "min": 20,
+          "max": 150,
+          "step": 5,
+          "unit": "px",
+          "label": "Icon Height",
+          "default": 50
+        },
+        {
+          "type": "header",
+          "content": "Text Content"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Lien de confiance"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Sequi solor reicil magnatem. Ut etur? Quiatur? Evendun temqui omnimpo reperae poriore hentibus</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Premium Features",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}
