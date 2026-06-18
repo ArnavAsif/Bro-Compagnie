@@ -43,10 +43,6 @@
       <strong>🖥️ Vue Desktop</strong><br/><br/>
       <img src="assets/hero-desktop.png" alt="Desktop Preview" width="100%" />
     </td>
-    <td align="center" valign="top" width="35%">
-      <strong>📱 Vue Mobile</strong><br/><br/>
-      <img src="assets/hero-mobile.png" alt="Mobile Preview" width="280" />
-    </td>
   </tr>
 </table>
 
@@ -160,7 +156,6 @@ bro-et-co/
 │
 ├── 📂 assets/
 │   ├── 🖼️  hero-desktop.png            # Bannière hero — vue desktop
-│   ├── 📱  hero-mobile.png             # Bannière hero — vue mobile
 │   ├── 🎨  theme.css                   # CSS global & palette olive
 │   ├── 🌊  wave-border.css             # Bordures ondulées entre sections
 │   └── 📸  instagram-feed.js           # Galerie Instagram défilante
